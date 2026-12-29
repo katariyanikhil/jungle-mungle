@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jungle Mungle</title>
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a3a"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png">
-<meta name="claude:search" content="A colorful jungle board game for 2 to 8 players on one screen, with computer opponents. Roll the dice, ride ziplines, dodge quicksand and race to space 100. A Snakes and Ladders style party game.">
+<meta name="theme-color" content="#0f4a3a"><link rel="icon" href="/icon-192.png">
+<meta name="claude:search" content="A colorful jungle board game for 2 to 10 players on one screen, with computer opponents. Roll the dice, ride ziplines, dodge quicksand and race to space 100. A Snakes and Ladders style party game.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -64,7 +64,7 @@ dialog{width:min(900px,94vw);max-width:none}
 #exit{margin-right:auto}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
-<div id="menu"><div class="modes"><button data-m="online">Play online</button><button data-m="ai">Play with AI</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p><p><button id="install" hidden>Install app</button></p><p id="installhelp" class="note" hidden></p></div>
+<div id="menu"><div class="modes"><button data-m="online">Play online</button><button data-m="ai">Play with AI</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
 <div id="setup" hidden><p id="pl"><label>Total players <select id="n"></select></label></p><p id="cl" hidden><label>Party code <input id="code" maxlength="5" autocomplete="off" style="font:inherit;padding:6px;width:8em;text-transform:uppercase"></label></p><p id="codeline" hidden style="font-size:1.5rem">Party code: <b id="pc"></b> <button id="copy" aria-label="Copy party code" title="Copy party code" style="padding:8px 10px;line-height:0;margin-left:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" style="flex:none;width:22px;vertical-align:middle"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></p><div id="roster"></div><p id="lobby" aria-live="polite"></p><p><button id="go"></button> <button id="back">Back</button></p></div><div id="rules"></div></div>
 <div id="game"><svg id="board" viewBox="0 0 1000 1000"></svg>
 <div id="top"><button id="exit" aria-label="Exit game">Exit</button><div id="who"></div><button id="snd" aria-label="Sound">🔊</button><button id="info" aria-label="Game guide">ⓘ</button></div>
@@ -108,7 +108,7 @@ function paint(){const g=$('traps');if(g)g.innerHTML=traps.filter(x=>x[4]||P[x[2
 // from: [to, type]
 const E={4:[14,'z'],9:[17,'m'],16:[6,'c'],21:[33,'z'],28:[19,'c'],36:[46,'e'],43:[31,'b'],49:[40,'q'],51:[63,'t'],58:[45,'b'],64:[55,'q'],68:[77,'m'],73:[62,'r'],79:[91,'z'],87:[68,'r'],95:[78,'c'],83:[93,'e']};
 const T={z:['🪢','Zipline'],m:['🍄','Bounce mushroom'],e:['🦅','Eagle rescue'],t:['🐢','Turtle express'],c:['🐊','Crocodile river'],q:['🟤','Quicksand'],r:['🪨','Rockslide'],b:['🌉','Collapsing bridge']};
-const TOR=[25,54,89],COL=['#4caf50','#29b6f6','#d9a05b','#8e5bd9','#ef6c57'],ZN=['Jungle entrance','Waterfall crossing','Ancient ruins','Crystal caves','Mountain summit'],PC=['#ff5252','#40c4ff','#ffee58','#e040fb','#69f0ae','#ff9100','#fff','#ff80ab'];
+const TOR=[25,54,89],COL=['#4caf50','#29b6f6','#d9a05b','#8e5bd9','#ef6c57'],ZN=['Jungle entrance','Waterfall crossing','Ancient ruins','Crystal caves','Mountain summit'],PC=['#ff5252','#40c4ff','#ffee58','#e040fb','#69f0ae','#ff9100','#fff','#ff80ab','#b0bec5','#c6ff00'];
 const row=(icon,name,text,c='#ffc93c')=>`<div class="row" style="border-color:${c}"><span>${icon}</span><div><b>${name}</b><br>${text}</div></div>`;
 const animal=i=>row(`<svg viewBox="-40 -48 80 80" style="width:54px;height:54px;flex:none">${ART(i)}</svg>`,A[i][1],A[i][2]);
 // Guide entries. To list a new event, add it to T and give it a line under BOOST, TRAP or WILD.
@@ -159,7 +159,7 @@ die.animate([{transform:'translateZ(-32px) rotateX(-1260deg) rotateY(-900deg) ro
 hand.animate([...shake.map((f,n)=>({offset:f.offset,opacity:1,transform:`translate(${sx+(n%2?22:-22)-53}px,${sy+(n%3)*8-58}px) rotate(${n%2?18:-18}deg)`})),{offset:.46,opacity:1,transform:`translate(${sx-53}px,${sy-70}px) rotate(-30deg)`},{offset:.6,opacity:0,transform:`translate(${sx-90}px,${sy-130}px) rotate(-50deg)`},{offset:1,opacity:0,transform:`translate(${sx-90}px,${sy-130}px)`}],{duration:T,fill:'forwards'});
 setTimeout(()=>tone(160,60,.15,'square'),T*.72);setTimeout(()=>tone(700,1100,.15),T);
 setTimeout(()=>{o.remove();b.style.visibility='';face(d)},T+700)}
-const spot=(i,n)=>{const[x,y]=n?xy(n):[20,985];return[x+(i%4)*14-21,y+(i>3?18:-8)]};
+const spot=(i,n)=>{const[x,y]=n?xy(n):[20,985];return[x+(i%4)*14-21,y+([-8,18,-34][Math.floor(i/4)])]};
 const NS='http://www.w3.org/2000/svg';
 const mk=(parent,html)=>{const n=document.createElementNS(NS,'g');n.innerHTML=html;parent.append(n);return n};
 const run=(n,frames,ms,delay=0,easing='ease-in-out')=>n.animate(frames,{duration:ms,delay,easing,fill:'both'});
@@ -256,7 +256,7 @@ const fill=n==100?'#ffc93c':!k?'#fff3d0':k=='n'?'#8e5bd9':'zmet'.includes(k)?'#2
 s+=`<circle cx="${x}" cy="${y+4}" r="${icon?40:33}" fill="#0004"/><circle cx="${x}" cy="${y}" r="${icon?40:33}" fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"/>`;
 s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`}
 s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${ART(p.a)}</g>`).join('');$('board').innerHTML=s}
-function update(){P.forEach((p,i)=>{const[x,y]=p.pos?xy(p.pos):[20,985];$('t'+i).style.transform=`translate(${x+(i%4)*14-21}px,${y+(i>3?18:-8)}px)`});
+function update(){P.forEach((p,i)=>{const[x,y]=p.pos?xy(p.pos):[20,985];$('t'+i).style.transform=`translate(${x+(i%4)*14-21}px,${y+([-8,18,-34][Math.floor(i/4)])}px)`});
 const p=P[cur];$('who').innerHTML=P.map((q,i)=>`<span class="chip${i==cur&&!over?' on':''}">${A[q.a][0]} ${esc(nm(i))}${q===you()?' (you)':''}</span>`).join('');
 P.forEach((q,i)=>{$('t'+i).classList.toggle('cur',i==cur&&!over);$('t'+i).style.display=q.gone?'none':''});
 $('roll').disabled=busy||over||!mine(p);
@@ -309,7 +309,7 @@ update();await wait(900)}}
 if(traps.some(x=>x[4])){traps=traps.filter(x=>!x[4]);update()}arrive(p);next()}
 async function ai(){const g=game;await wait(900);if(over||g!=game)return;const p=P[cur];if(!p.cd&&target(p))await useAbility();if(!over&&P[cur]===p)turn()}
 function show(h){$('dbody').innerHTML=h;$('dlg').showModal()}
-for(let i=2;i<=8;i++)$('n').add(new Option(i,i));
+for(let i=2;i<=10;i++)$('n').add(new Option(i,i));
 window.claude?.use('room').then(r=>room=r);
 document.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>pick(el.dataset.m));
 $('back').onclick=()=>location.reload();
@@ -318,25 +318,21 @@ let searching=false;
 const playing=()=>P.length&&!over?1:0;
 async function ping(){try{const r=await(await fetch(`/ping?id=${myId}&playing=${playing()}`)).json();$('counts').textContent=`🟢 ${r.online} online · ${r.playing} playing now`}catch{$('counts').textContent=''}}
 ping();setInterval(ping,10000);
-async function online(){tone(1,2,.01);searching=true;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=true;$('cl').hidden=true;
+async function online(){mode='online';tone(1,2,.01);searching=true;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=true;$('cl').hidden=true;
 const go=$('go');go.hidden=true;go.textContent='Play with AI instead';go.onclick=()=>{searching=false;mode='ai';$('n').value=4;start()};
 $('lobby').textContent='Looking for players…';const began=Date.now();
 while(searching){let r;try{r=await(await fetch(`/match?id=${myId}`)).json()}catch{$('lobby').textContent='Cannot reach the server. Retrying…';await wait(3000);continue}
 if(!searching)return;
 if(r.room){searching=false;return joinMatch(r)}
-$('lobby').textContent=`${r.waiting} of ${r.need} players found. `+(r.startsIn!=null?`Starting in ${r.startsIn}s`:'Waiting for someone to join…');
+$('lobby').textContent=r.startsIn!=null?`${r.waiting} players in the lobby (up to ${r.need}). Starting in ${r.startsIn}s`:'Waiting for another player to join…';
 go.hidden=!(r.waiting<2&&Date.now()-began>10000);
 await wait(1500)}}
 async function joinMatch(r){$('go').hidden=true;$('lobby').textContent=`${r.players} players matched. Starting…`;
 try{await enter(r.room)}catch{$('lobby').textContent='Could not join the match. Go back and try again.';return}
 if(r.host){mode='friends';R.presence({host:true});$('n').value=r.players;for(let i=0;i<60&&guests().length<r.players-1;i++)await wait(150);start();ping();R.onPeers(()=>P.length&&hostHear())}
 else{mode='join';R.presence({join:true});R.onPeers(follow)}}
-let installer;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
-addEventListener('appinstalled',()=>{$('install').hidden=true;$('installhelp').hidden=true});
-$('install').hidden=!!standalone;
-$('install').onclick=async()=>{if(installer){installer.prompt();installer=null;return}const h=$('installhelp');h.hidden=false;h.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'In Safari, tap Share, then "Add to Home Screen".':'Open your browser menu and choose "Install app" or "Add to Home screen".'};
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+// remove the offline helper that the earlier install feature added
+navigator.serviceWorker?.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
 async function pick(m){if(m=='online')return online();mode=m;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=m=='join';$('cl').hidden=m!='join';$('go').textContent=m=='join'?'Join party':'Start the race';
 if(m=='ai')return;
 if(!room){$('lobby').textContent='Online play is not available here. Check your connection and try again.';$('go').disabled=true;return}
@@ -379,12 +375,12 @@ let last=0,asked=false,lost;
 function follow(){if(mode!='join')return;const h=R.peers().find(p=>!p.sameTab&&p.presence.host),st=h?.presence.s;
 if(!h){clearTimeout(lost);lost=setTimeout(()=>{if(mode!='join'||R.peers().some(p=>p.presence.host))return;if(P.length)takeover(hostId);else{$('lobby').textContent='The host left. Go back to start again.'}},2000);return}
 hostId=h.peer;
-if(!st||!Array.isArray(st.P)){const l=h.presence.lobby;if(Array.isArray(l?.list)){const n=num(l.n,2,8),list=l.list.slice(0,n);refresh=follow;roster(list,n);$('go').hidden=true;$('lobby').textContent=list.some(x=>x.peer===me)?'Waiting for the host to start.':'This party is full.'}return}
-const first=!P.length;P=st.P.slice(0,8).map(p=>({a:num(p.a,0,9),pos:num(p.pos,0,100),cd:num(p.cd,0,9),ai:!!p.ai,peer:p.peer,rank:num(p.rank,0,99),gone:p.gone?1:0,name:String(p.name||'').slice(0,16)}));
+if(!st||!Array.isArray(st.P)){const l=h.presence.lobby;if(Array.isArray(l?.list)){const n=num(l.n,2,10),list=l.list.slice(0,n);refresh=follow;roster(list,n);$('go').hidden=true;$('lobby').textContent=list.some(x=>x.peer===me)?'Waiting for the host to start.':'This party is full.'}return}
+const first=!P.length;P=st.P.slice(0,10).map(p=>({a:num(p.a,0,9),pos:num(p.pos,0,100),cd:num(p.cd,0,9),ai:!!p.ai,peer:p.peer,rank:num(p.rank,0,99),gone:p.gone?1:0,name:String(p.name||'').slice(0,16)}));
 if(!first&&st.gm!==gm){gm=st.gm;told=false;$('dlg').close();draw();reveal()}
 if(first){gm=st.gm;if(!P.some(p=>p.peer===me)){P=[];$('lobby').textContent='That race already started or is full.';return}board();reveal()}
-cur=num(st.cur,0,P.length-1);tn=num(st.tn,0,1e6);busy=!!st.busy;traps=(Array.isArray(st.traps)?st.traps:[]).slice(0,40).map(x=>[num(x[0],1,99),x[1]=='r'?'r':'b',num(x[2],0,7),num(x[3],1,99),x[4]?1:0]);over=!!st.over;left=num(st.left,0,30);
-if(st.fx&&st.fx[0]!==last){last=st.fx[0];if(st.fx[1]=='cast'&&Array.isArray(st.fx[2])){const c=st.fx[2].map(n=>num(n,-1,100));if(c[0]>=0)cast(...c);S.power()}else if(st.fx[1]=='go'&&Array.isArray(st.fx[2])){const g=st.fx[2];travel(num(g[0],0,7),num(g[1],0,100),num(g[2],0,100),String(g[3]));if(Object.hasOwn(S,g[3]))S[g[3]]()}else if(st.fx[1]=='toast'){toast(String(st.fx[2]));if(Object.hasOwn(S,st.fx[3]))S[st.fx[3]]()}else if(st.fx[1]=='dice')anim(num(st.fx[2],1,6));else if(Object.hasOwn(S,st.fx[1]))S[st.fx[1]]()}
+cur=num(st.cur,0,P.length-1);tn=num(st.tn,0,1e6);busy=!!st.busy;traps=(Array.isArray(st.traps)?st.traps:[]).slice(0,40).map(x=>[num(x[0],1,99),x[1]=='r'?'r':'b',num(x[2],0,9),num(x[3],1,99),x[4]?1:0]);over=!!st.over;left=num(st.left,0,30);
+if(st.fx&&st.fx[0]!==last){last=st.fx[0];if(st.fx[1]=='cast'&&Array.isArray(st.fx[2])){const c=st.fx[2].map(n=>num(n,-1,100));if(c[0]>=0)cast(...c);S.power()}else if(st.fx[1]=='go'&&Array.isArray(st.fx[2])){const g=st.fx[2];travel(num(g[0],0,9),num(g[1],0,100),num(g[2],0,100),String(g[3]));if(Object.hasOwn(S,g[3]))S[g[3]]()}else if(st.fx[1]=='toast'){toast(String(st.fx[2]));if(Object.hasOwn(S,st.fx[3]))S[st.fx[3]]()}else if(st.fx[1]=='dice')anim(num(st.fx[2],1,6));else if(Object.hasOwn(S,st.fx[1]))S[st.fx[1]]()}
 update();clock()}
 $('go').onclick=async()=>{tone(1,2,.01);if(mode!='join')return start();
 const c=$('code').value.trim();if(!/^[a-z0-9]{5}$/i.test(c))return $('lobby').textContent='Enter the 5-character party code.';
