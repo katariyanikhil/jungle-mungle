@@ -12,7 +12,7 @@
 4. Share the address Render gives you.
 
 ## Soft launch limits
-- The host's device runs the game. Keep it open; if the host leaves, the match ends.
-- A dropped player cannot rejoin a running match.
+- The host's device runs the game. If the host leaves, the next player takes over.
+- A player who leaves or disconnects is removed and cannot rejoin.
 - Meant for friends: game data, including hidden traps, is readable by a technical player.
 - Run one server instance only, as parties are held in memory.
