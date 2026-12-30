@@ -61,13 +61,18 @@ dialog{width:min(900px,94vw);max-width:none}
 .thrown{width:64px;height:64px;perspective:500px;filter:drop-shadow(0 14px 8px #0008)}.thrown svg{width:100%;height:100%}
 #board{transform:perspective(1500px) rotateX(16deg) scale(.98);transform-origin:50% 60%;filter:drop-shadow(0 22px 14px #0009);overflow:visible}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:16px auto}
-#exit{margin-right:auto}
+#sky{margin-right:auto;background:#000a;border-radius:18px;padding:6px 12px;font-weight:800;font-size:.9rem;white-space:nowrap}
+.modes button:last-child{grid-column:1/-1}
+#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:760px;margin:8px auto}
+#maps button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;text-shadow:0 1px 3px #000a;border:4px solid transparent}
+#maps button span{font-size:1.8rem}#maps small{font:600 .72rem Nunito,sans-serif}#maps button[aria-pressed=true]{border-color:#ffc93c}
+#board.fog .ev{visibility:hidden}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
-<div id="menu"><div class="modes"><button data-m="online">Play online</button><button data-m="ai">Play with AI</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
-<div id="setup" hidden><p id="pl"><label>Total players <select id="n"></select></label></p><p id="cl" hidden><label>Party code <input id="code" maxlength="5" autocomplete="off" style="font:inherit;padding:6px;width:8em;text-transform:uppercase"></label></p><p id="codeline" hidden style="font-size:1.5rem">Party code: <b id="pc"></b> <button id="copy" aria-label="Copy party code" title="Copy party code" style="padding:8px 10px;line-height:0;margin-left:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" style="flex:none;width:22px;vertical-align:middle"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></p><div id="roster"></div><p id="lobby" aria-live="polite"></p><p><button id="go"></button> <button id="back">Back</button></p></div><div id="rules"></div></div>
+<div id="menu"><h2>Pick your map</h2><div id="maps"></div><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
+<div id="setup" hidden><p id="mapline" class="note"></p><p id="pl"><label>Total players <select id="n"></select></label></p><p id="cl" hidden><label>Party code <input id="code" maxlength="5" autocomplete="off" style="font:inherit;padding:6px;width:8em;text-transform:uppercase"></label></p><p id="codeline" hidden style="font-size:1.5rem">Party code: <b id="pc"></b> <button id="copy" aria-label="Copy party code" title="Copy party code" style="padding:8px 10px;line-height:0;margin-left:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" style="flex:none;width:22px;vertical-align:middle"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></p><div id="roster"></div><p id="lobby" aria-live="polite"></p><p><button id="go"></button> <button id="back">Back</button></p></div><div id="rules"></div></div>
 <div id="game"><svg id="board" viewBox="0 0 1000 1000"></svg>
-<div id="top"><button id="exit" aria-label="Exit game">Exit</button><div id="who"></div><button id="snd" aria-label="Sound">🔊</button><button id="info" aria-label="Game guide">ⓘ</button></div>
+<div id="top"><button id="exit" aria-label="Exit game">Exit</button><div id="sky" hidden></div><div id="who"></div><button id="snd" aria-label="Sound">🔊</button><button id="info" aria-label="Game guide">ⓘ</button></div>
 <div id="bar"><button id="roll" aria-label="Roll dice"></button><button id="abil">Use ability</button><button id="again" onclick="rematch()" hidden>🔁 Rematch</button><div id="status"><span id="time"></span></div></div></div>
 <div id="count" aria-live="assertive"></div><div id="toast" role="status"></div><div id="storm" aria-hidden="true">🌪</div><dialog id="dlg"><div id="dbody"></div><p><button id="close">Close</button></p></dialog>
 <script>
@@ -110,7 +115,7 @@ const E={4:[14,'z'],9:[17,'m'],16:[6,'c'],21:[33,'z'],28:[19,'c'],36:[46,'e'],43
 const T={z:['🪢','Zipline'],m:['🍄','Bounce mushroom'],e:['🦅','Eagle rescue'],t:['🐢','Turtle express'],c:['🐊','Crocodile river'],q:['🟤','Quicksand'],r:['🪨','Rockslide'],b:['🌉','Collapsing bridge']};
 const TOR=[25,54,89],COL=['#4caf50','#29b6f6','#d9a05b','#8e5bd9','#ef6c57'],ZN=['Jungle entrance','Waterfall crossing','Ancient ruins','Crystal caves','Mountain summit'],PC=['#ff5252','#40c4ff','#ffee58','#e040fb','#69f0ae','#ff9100','#fff','#ff80ab','#b0bec5','#c6ff00'];
 const row=(icon,name,text,c='#ffc93c')=>`<div class="row" style="border-color:${c}"><span>${icon}</span><div><b>${name}</b><br>${text}</div></div>`;
-const animal=i=>row(`<svg viewBox="-40 -48 80 80" style="width:54px;height:54px;flex:none">${ART(i)}</svg>`,A[i][1],A[i][2]);
+const animal=i=>row(`<svg viewBox="-40 -48 80 80" style="width:54px;height:54px;flex:none">${ART(i)}</svg>`,A[i][1],ability$(i));
 // Guide entries. To list a new event, add it to T and give it a line under BOOST, TRAP or WILD.
 const BOOST={z:'Ride forward along the line',m:'Bounce forward',e:'Get flown forward',t:'Hitch a ride forward'};
 const TRAP={c:'Get swept backward',q:'Sink backward',r:'Get knocked backward',b:'Fall backward'};
@@ -119,9 +124,101 @@ const col=(title,note,list,c)=>`<section><h2>${title}</h2><p class="note">${note
 const events=o=>Object.entries(o).map(([k,how])=>[T[k][0],T[k][1],how]);
 const jungle=()=>'<div class="two">'+col('Boosts','These move you forward',events(BOOST),'#4caf50')+col('Traps','These send you back',events(TRAP),'#e53935')+'</div>'+`<h2>Wild cards</h2><p class="note">These can help you or hurt you</p><div class="cards">${WILD.map(x=>row(x[0],x[1],x[2],'#8e5bd9')).join('')}</div>`;
 const rules=()=>'<h2>How to play</h2><p>Take turns rolling one die. Land exactly on 100. The first one there wins, and play continues until only one player is left. A roll past 100 means you stay. You have 30 seconds to play your turn, or it is skipped. Sharing a space is fine.</p><p>Animals are dealt at random. You have one ability charge, which refills 3 of your turns after use. Use your button ability before rolling; you still get your roll. A laid trap is hidden from everyone but its owner. It shows when another player rolls onto it, then disappears.</p>';
-const guide=()=>rules()+'<h2>Animals</h2><div class="cards">'+A.map((a,i)=>animal(i)).join('')+'</div>'+jungle();
+const guide=()=>rules()+'<h2>Animals</h2><div class="cards">'+A.map((a,i)=>animal(i)).join('')+'</div>'+jungle()+extras();
 const you=()=>mode=='ai'?P.find(p=>!p.ai):P.find(p=>p.peer===me);
-$('rules').innerHTML=guide();
+
+// City maps: same spaces and rules everywhere, with their own names, scenery, sounds and twist.
+const M={
+jungle:{name:'Jungle',icon:'🌴',tag:'The classic race to the summit',bg:['#4caf50','#1b4d2e']},
+mumbai:{name:'Mumbai',icon:'🌧️',tag:'Monsoon: everyone slides back',bg:['#2b4c7e','#1f7a8c'],
+ zones:['Gateway of India','Colaba streets','Marine Drive','Dadar market','Sea Link'],
+ shade:[['#e8c58a','#a8804a'],['#8d97a8','#525c70'],['#4fa8c9','#1d5f86'],['#d8806a','#8c463c'],['#5a6aa0','#242c52']],
+ deco:[['🌴','⛵','🕊️','☂️'],['🏢','🛺','🏬','☂️'],['🌊','⛵','🌴','🐟'],['🥭','🌶️','🧺','🏮'],['🌉','🏙️','✨','🚤']],
+ ev:{z:['🚆','Local train','Ride the fast train forward'],m:['🚌','BEST bus','Bounce forward on the double-decker'],e:['🚁','Rescue chopper','Get flown forward'],t:['⛴️','Harbour ferry','Sail forward'],c:['🌊','Flooded street','Get washed backward'],q:['🕳️','Open drain','Slip down and back'],r:['🚗','Traffic jam','Get pushed back'],b:['🚧','Dug-up road','Fall back']},
+ wild:['🌀','Cyclone'],twist:['🌧️','Monsoon','Every 8 turns the rain slides everyone back 2 spaces.']},
+bengaluru:{name:'Bengaluru',icon:'🚦',tag:'Signals: red lights hold you',bg:['#2f6b45','#7fb069'],
+ zones:['Cubbon Park','MG Road','Silk Board','Indiranagar','Nandi Hills'],
+ shade:[['#8fd66a','#3d8b3d'],['#b9a7d9','#6d5a94'],['#e0a868','#99602f'],['#7fc7b8','#35786b'],['#a9c4e8','#4f6d9e']],
+ deco:[['🌳','🌸','🦜','🌿'],['🏬','☕','🌳','🏢'],['🚗','🛵','🚌','🚦'],['☕','💻','🌸','🏢'],['⛰️','☁️','🌲','🌄']],
+ ev:{z:['🚝','Namma Metro','Ride forward'],m:['🛵','Scooter shortcut','Zip forward'],e:['🪂','Paraglider','Glide forward'],t:['🚌','Volvo bus','Cruise forward'],c:['💦','Flooded underpass','Get washed backward'],q:['🕳️','Pothole','Drop back'],r:['🚗','Traffic jam','Get pushed back'],b:['🚧','Metro work','Fall back']},
+ wild:['🌪','Tornado'],twist:['🚦','Signal','Land on a 🚦 space while the light is red and you miss your next turn. The light changes every 3 turns.']},
+chennai:{name:'Chennai',icon:'🌊',tag:'Tide: the shore rows flood',bg:['#1c7ca8','#e0a95c'],
+ zones:['Marina Beach','Mylapore','T. Nagar','Besant Nagar','Lighthouse'],
+ shade:[['#ffe0a3','#d9a44e'],['#f29b6b','#b5533a'],['#d98ab0','#8c4570'],['#72d0d8','#23808e'],['#7aa8e0','#2d5590']],
+ deco:[['🌴','🐚','⛵','🦀'],['🛕','🪔','🌺','🔔'],['👜','🌼','🏬','🥥'],['🌴','🐠','🌊','🚲'],['🗼','☁️','🕊️','⛵']],
+ ev:{z:['🚆','MRTS train','Ride forward'],m:['🛵','Scooter shortcut','Zip forward'],e:['🪁','Giant kite','Fly forward'],t:['🛶','Fishing boat','Sail forward'],c:['🌊','Big wave','Get washed backward'],q:['🏖️','Hot sand','Hop backward'],r:['🥥','Falling coconuts','Get knocked back'],b:['🚧','Broken pier','Fall back']},
+ wild:['🌀','Cyclone'],twist:['🌊','High tide','Every 8 turns the tide pushes anyone on a blue shore row back 4 spaces.']},
+delhi:{name:'Delhi',icon:'🌫️',tag:'Fog: traps and rivals vanish',bg:['#7a5c8e','#d98c6a'],
+ zones:['Chandni Chowk','Red Fort','Lodhi Gardens','Connaught Place','India Gate'],
+ shade:[['#f0b56a','#b06a30'],['#e07862','#96362c'],['#9ccf7a','#4c8440'],['#e8dcc0','#a8987a'],['#b79ad6','#63488c']],
+ deco:[['🏮','🧵','🌶️','🚲'],['🏰','🕌','🕊️','🚩'],['🌳','🌷','🦚','🌿'],['🏛️','🛍️','☕','🏬'],['🌅','🕊️','🌳','✨']],
+ ev:{z:['🚇','Delhi Metro','Ride forward'],m:['🚲','Cycle rickshaw','Pedal forward'],e:['🪁','Rooftop kite','Fly forward'],t:['🐘','Elephant ride','Stride forward'],c:['⛲','Flooded gali','Get washed backward'],q:['🕳️','Open manhole','Drop back'],r:['🐄','Cow on the road','Get sent back'],b:['🚧','Road work','Fall back']},
+ wild:['🌪','Dust storm'],twist:['🌫️','Fog','For 6 turns out of every 12, fog hides the boost and trap spaces and the other players.']}};
+const AUTO=[11,39,70],SIGNAL=[12,34,56,76,91];
+let map='jungle';
+const JT=JSON.parse(JSON.stringify(T)),JB={...BOOST},JR={...TRAP},JW=[...WILD[0]];
+const special=n=>map!='jungle'&&(AUTO.includes(n)||(map=='bengaluru'&&SIGNAL.includes(n)));
+function setMap(k){if(!Object.hasOwn(M,k))k='jungle';map=k;const c=M[k];
+ for(const e in T){const v=c.ev?.[e];T[e]=v?[v[0],v[1]]:JT[e];const o=e in JB?BOOST:TRAP;o[e]=v?v[2]:(e in JB?JB[e]:JR[e])}
+ WILD[0]=c.wild?[c.wild[0],c.wild[1],JW[2]]:JW;
+ document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.map==k));
+ $('rules').innerHTML=guide()}
+const ability$=i=>{const s=A[i][2];return map=='jungle'?s:s.replace(/rockslides and tornadoes/,`${T.r[1].toLowerCase()} and ${WILD[0][1].toLowerCase()}`).replace(/quicksand and collapsing bridges/,`${T.q[1].toLowerCase()} and ${T.b[1].toLowerCase()}`).replace(/crocodile river/,T.c[1].toLowerCase()).replace(/rockslide/g,T.r[1].toLowerCase()).replace(/collapsing bridge|bridge/g,T.b[1].toLowerCase())};
+const extras=()=>map=='jungle'?'':`<h2>${M[map].name} special</h2><p class="note">Route: ${M[map].zones.join(' → ')}</p><div class="cards">${row(M[map].twist[0],M[map].twist[1],M[map].twist[2],'#1e88e5')}${row('🛺','Auto-rickshaw','Take a gamble and end up anywhere from 6 back to 10 ahead, or walk and stay put','#ffc93c')}</div>`;
+const fogged=()=>map=='delhi'&&Math.floor(tn/6)%2==1;
+const red=()=>Math.floor(tn/3)%2==1;
+function sky(){const el=$('sky');if(map=='jungle'||over){el.textContent='';el.hidden=true}else{el.hidden=false;const left=8-tn%8;
+ el.textContent=map=='bengaluru'?(red()?'🔴 Red light':'🟢 Green light'):map=='delhi'?(fogged()?`🌫️ Fog for ${6-tn%6} more`:`☀️ Fog in ${6-tn%6}`):`${M[map].twist[0]} ${M[map].twist[1]} in ${left}`}
+ $('board').classList.toggle('fog',fogged());const mineAt=you();P.forEach((p,i)=>$('t'+i).classList.toggle('hid',fogged()&&!!mineAt&&p!==mineAt))}
+// Monsoon and high tide hit every 8th turn.
+async function weather(){if(over||!tn||tn%8||(map!='mumbai'&&map!='chennai'))return;const g=gm;
+ const hit=P.filter(p=>!p.rank&&p.pos>1&&(map=='mumbai'||Math.floor((p.pos-1)/10)%3==1));
+ hit.forEach(p=>p.pos=Math.max(1,p.pos-(map=='mumbai'?2:4)));
+ busy=true;say(map=='mumbai'?'🌧️ Monsoon!\nEveryone slides back 2 spaces':`🌊 High tide!\n${hit.length?hit.map(p=>nm(P.indexOf(p))).join(', ')+' pushed back 4':'Nobody was on the shore'}`,'c');update();await wait(2200);if(g==gm)busy=false}
+// Auto-rickshaw: the player on that space chooses, everyone else waits.
+let ask=null,answer=null,asking=null;
+function offer(){const p=P[cur];if(ask===tn&&p&&mine(p)){if(asking===tn)return;asking=tn;
+  show('<h2>🛺 Auto-rickshaw!</h2><p>Hop in and you could land anywhere from 6 back to 10 ahead. Walk and you stay here.</p><button data-r="1">Hop in</button><button data-r="0">Walk</button><p class="note">You have 10 seconds.</p>');
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('dlg').close();const v=+b.dataset.r;mode=='join'?send('ride',v):answer&&answer(v)})}
+ else if(asking!==null&&ask!==asking){asking=null;if($('dbody').querySelector('[data-r]'))$('dlg').close()}}
+async function rickshaw(p){let v;if(p.ai)v=Math.random()<.5?1:0;else{ask=tn;v=await new Promise(done=>{const t=setTimeout(()=>done(0),11000);answer=x=>{clearTimeout(t);done(x)};update()});ask=null;answer=null;update()}
+ if(!v||p.gone||over)return;let by=Math.floor(Math.random()*17)-6;if(!by)by=3;const from=p.pos,to=Math.max(1,Math.min(99,from+by));if(to==from)return;
+ say(`🛺 ${nm(cur)} ${to<from?'got dropped back':'zoomed ahead'} to ${to}`,'z');fx=[fx[0]+1,'go',[cur,from,to,'a']];push();await travel(cur,from,to,'a');p.pos=to;update()}
+// City event animations: a vehicle carries you, or water, a hole or an obstacle sends you back.
+async function cityScene(k,el,a,b,g){const icon=k=='a'?'🛺':T[k][0],big=(t,n=130)=>`<text y="${n*.35}" text-anchor="middle" font-size="${n}">${t}</text>`,mid=[(a[0]+b[0])/2,Math.min(a[1],b[1])-170];
+ if('zmeta'.includes(k)){if(k=='z')mk(g,H(`M${a[0]},${a[1]+45}L${b[0]},${b[1]+45}`,'none','#2b2b2b',12)+H(`M${a[0]},${a[1]+45}L${b[0]},${b[1]+45}`,'none','#e8c58a',4));
+  const high=k=='e',path=high?[a,mid,b]:[a,[(a[0]+b[0])/2,(a[1]+b[1])/2],b],ride=mk(g,big(icon));
+  run(ride,[T2(a[0]-240,a[1]+55),...path.map(p=>T2(p[0],p[1]+55)),T2(b[0]+240,b[1]+55,'scale(.6)')],2300);
+  run(el,[T2(...a),...path.map(p=>T2(p[0],p[1]-10,'scale(1.4)')),T2(...b)],2300);await wait(2400);return}
+ if(k=='c'){const w=mk(g,`<ellipse rx="160" ry="70" fill="#1e88c8" stroke="#bfefff" stroke-width="9"/>`);run(w,[T2(a[0],a[1]+25,'scale(0)'),{...T2(a[0],a[1]+25),offset:.2},{...T2(a[0],a[1]+25),offset:.7},T2(a[0],a[1]+25,'scale(0)')],2200);
+  range(7).forEach(i=>run(mk(g,big('💧',55)),[{...T2(...a),opacity:1},{...T2(a[0]+(i-3)*55,a[1]-140-i%2*60),opacity:0}],800,400+i*70));
+  run(el,[T2(...a),T2(a[0],a[1]+20,'rotate(360deg) scale(1.4)'),T2(a[0],a[1]+40,'rotate(900deg) scale(.6)'),T2(...mid,'rotate(1200deg) scale(1.2)'),T2(...b,'rotate(1440deg)')],2300);await wait(2400);return}
+ if(k=='r'){const x=mk(g,big(icon,170));run(x,[T2(a[0]+420,a[1]),{...T2(a[0]+60,a[1]),offset:.4},{...T2(a[0]-30,a[1]),offset:.55},T2(a[0]-520,a[1])],1700);
+  run(el,[T2(...a),{...T2(a[0],a[1],'scale(1.5)'),offset:.4},T2(...mid,'rotate(540deg) scale(1.7)'),T2(...b,'rotate(1080deg)')],2100,200);await wait(2400);return}
+ mk(g,`<ellipse cx="${a[0]}" cy="${a[1]+28}" rx="95" ry="42" fill="#1a1a1a" stroke="#777" stroke-width="10"/>`+`<g transform="translate(${a[0]+105},${a[1]-20})">${big(icon,90)}</g>`);
+ run(el,[T2(...a,'scale(1.4)'),T2(a[0],a[1]-50,'rotate(-25deg) scale(1.4)'),{...T2(a[0],a[1]+30,'rotate(400deg) scale(0)'),offset:.45},{...T2(b[0],b[1]-200,'rotate(720deg) scale(0)'),offset:.55},T2(b[0],b[1]-90,'scale(1.6)'),T2(...b)],2300);await wait(2400)}
+// Scenery drawn behind the route.
+function scenery(){const c=M[map];let s='';const sil='#0003';
+ const arch=(x,y)=>`<path d="M${x},${y}v-120h150v120h-45v-55a30 30 0 0 0-60 0v55z" fill="${sil}"/><rect x="${x-10}" y="${y-140}" width="170" height="20" fill="${sil}"/>`;
+ const tower=(x,y)=>[0,1,2,3,4].map(i=>`<rect x="${x+i*12}" y="${y-28*(i+1)}" width="${130-i*24}" height="25" rx="6" fill="${sil}"/>`).join('');
+ const blocks=(y)=>range(14).map(i=>{const h=60+(i*47)%100;return `<rect x="${i*74}" y="${y-h}" width="56" height="${h}" fill="${sil}"/>`+range(4).map(j=>`<rect x="${i*74+10+j%2*24}" y="${y-h+14+Math.floor(j/2)*26}" width="10" height="12" fill="#ffd97a" opacity=".7"/>`).join('')}).join('');
+ if(map=='mumbai')s+=arch(420,1000)+blocks(400)+`<path d="M180,200V40M180,40L60,190M180,40L300,190M780,200V40M780,40L660,190M780,40L900,190" stroke="#fff5" stroke-width="6" fill="none"/>`;
+ if(map=='bengaluru')s+=blocks(800)+`<path d="M0,200Q200,40 400,200Q600,0 850,200Z" fill="${sil}"/>`;
+ if(map=='chennai')s+=tower(430,800)+`<path d="M860,200L885,40h30L940,200Z" fill="#fff8"/><rect x="882" y="40" width="36" height="30" fill="#e53935"/>`;
+ if(map=='delhi')s+=arch(420,200)+tower(90,800)+arch(760,800);
+ return s}
+function shore(){return map!='chennai'?'':[1,4,7].map(r=>`<rect y="${900-r*100}" width="1000" height="100" fill="#0277bd" stroke="#fff" stroke-width="7" stroke-dasharray="30 18" opacity=".85"/>`).join('')}
+function overlay(){if(map=='mumbai'||map=='chennai'){const rain=map=='mumbai';return `<g style="pointer-events:none" opacity=".55">`+range(rain?90:24).map(i=>{const x=(i*137)%1000,y=(i*263)%1000;return rain?`<path d="M${x},${y}l-9,28" stroke="#e3f3ff" stroke-width="3"><animateTransform attributeName="transform" type="translate" from="0 -60" to="-20 60" dur="${.45+i%3*.1}s" repeatCount="indefinite"/></path>`:`<path d="M${x},${y}q20,-12 40,0t40,0" stroke="#fff" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="${3+i%3}s" repeatCount="indefinite"/></path>`}).join('')+'</g>'}
+ if(map=='delhi')return `<g class="mist" style="pointer-events:none">`+range(14).map(i=>`<ellipse cx="${(i*271)%1000}" cy="${(i*173)%1000}" rx="230" ry="90" fill="#eef1f5" opacity=".28"><animate attributeName="cx" values="${(i*271)%1000-90};${(i*271)%1000+90};${(i*271)%1000-90}" dur="${7+i%4}s" repeatCount="indefinite"/></ellipse>`).join('')+'</g>';return ''}
+// City background sounds, made in code.
+let nb;function hiss(d,freq,vol){if(mute||!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;src.buffer=nb;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+d/2);g.gain.linearRampToValueAtTime(.001,t+d);src.connect(f).connect(g).connect(ac.destination);src.start(t);src.stop(t+d)}
+function ambience(n){const r=Math.random();if(map=='mumbai'){if(n%8==0)hiss(2.7,3500,.05);if(r<.015)[311,370].forEach(f=>tone(f,f,.8,'sawtooth',0,.03))}
+ if(map=='bengaluru'&&r<.05)[0,.18].forEach(d=>tone(430,420,.12,'square',d,.025));
+ if(map=='chennai'){if(n%14==0)hiss(3,700,.14);if(r<.03)tone(880,870,1.4,'sine',0,.04)}
+ if(map=='delhi'&&r<.05)[0,.12,.3,.42].forEach(d=>tone(2100,2000,.09,'triangle',d,.035))}
+$('maps').innerHTML=Object.entries(M).map(([k,c])=>`<button data-map="${k}" aria-pressed="${k=='jungle'}" style="background:linear-gradient(135deg,${c.bg})"><span>${c.icon}</span><b>${c.name}</b><small>${c.tag}</small></button>`).join('');
+document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>setMap(b.dataset.map));
 
 let ac,mute=false;
 function tone(f,to,d=.2,type='triangle',at=0,vol=.12){if(mute||hush)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
@@ -210,9 +307,9 @@ const hit=mk(g,a==2?[-30,0,30].map(n=>H(`M${n-25},-55L${n+25},55`,'none','#d5000
 run(hit,[{...T2(...x,'scale(0)'),opacity:1},{...T2(...x,'scale(1.7)'),opacity:1},{...T2(...x,'scale(1.2,.4)'),opacity:1},{...T2(...y),opacity:0}],1000,900);run(o,[T2(...x),{...T2(...x,'rotate(40deg) scale(1.4)'),offset:.3},T2(...y)],900,1200);await wait(700)}
 await wait(1500);g.remove();[[el,q],...(v>=0?[[$('t'+v),spot(v,vt)]]:[])].forEach(([n,[x,y]])=>{n.getAnimations().forEach(z=>z.cancel());n.style.transform=`translate(${x}px,${y}px)`;void n.getBoundingClientRect();n.style.transition=''})}
 // background music and jungle birds
-let beat=0;setInterval(()=>{if(!ac||!P.length||over)return;const n=[262,330,392,440,523,440,392,330];if(beat%2==0)tone(n[beat/2%8],n[beat/2%8],.35,'sine',0,.035);if(beat%8==0)tone(131,131,.9,'triangle',0,.04);if(Math.random()<.08)[0,.12,.24].forEach(d=>tone(2200,3200,.08,'sine',d,.03));beat++},300);
+let beat=0;setInterval(()=>{if(!ac||!P.length||over)return;const n=[262,330,392,440,523,440,392,330];if(beat%2==0)tone(n[beat/2%8],n[beat/2%8],.35,'sine',0,.035);if(beat%8==0)tone(131,131,.9,'triangle',0,.04);if(Math.random()<.08)[0,.12,.24].forEach(d=>tone(2200,3200,.08,'sine',d,.03));ambience(beat);beat++},300);
 let gm=0;
-function rematch(){$('dlg').close();P=P.filter(q=>!q.gone);P.forEach((p,i)=>{p.a=0;p.pos=0;p.cd=0;p.rank=0});const d=deal(P.length);P.forEach((p,i)=>p.a=d[i]);traps=[];cur=0;tn++;gm++;over=busy=told=false;draw();update();reveal()}
+function rematch(){$('dlg').close();P=P.filter(q=>!q.gone);P.forEach((p,i)=>{p.a=0;p.skip=0;p.pos=0;p.cd=0;p.rank=0});const d=deal(P.length);P.forEach((p,i)=>p.a=d[i]);traps=[];cur=0;tn++;gm++;over=busy=told=false;draw();update();reveal()}
 async function travel(i,from,to,k){const el=$('t'+i);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 const a=spot(i,from),b=spot(i,to),ms=k=='n'?2400:k=='t'?2000:1600,g=document.createElementNS('http://www.w3.org/2000/svg','g');$('board').append(g);
 const big=(t,x,y,n=110)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}">${t}</text>`;
@@ -220,6 +317,7 @@ if(k=='z')g.innerHTML=`<path d="M${a[0]},${a[1]}V${a[1]-80}L${b[0]},${b[1]-80}V$
 if(k=='m')g.innerHTML=big('🍄',a[0],a[1]+45,130);
 const line=u=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],arc=(u,h)=>{const[x,y]=line(u);return[x,y-Math.sin(u*Math.PI)*h]};
 const done=()=>{g.remove();el.getAnimations().forEach(x=>x.cancel());el.style.transform=`translate(${b[0]}px,${b[1]}px)`;void el.getBoundingClientRect();el.style.transition=''};
+if(k=='a'||(map!='jungle'&&'qcrbzmet'.includes(k))){el.style.transition='none';$('board').append(el);await cityScene(k,el,a,b,g);return done()}
 if('qcrbzmet'.includes(k)){el.style.transition='none';$('board').append(el);await scene(k,el,a,b,g);return done()}
 const move=u=>{if(k=='z'){const[x,y]=line(u);return[x,y-48+Math.sin(u*25)*5,1.3,Math.sin(u*14)*20]}
 if(k=='m'){if(u<.2)return[a[0],a[1]+Math.sin(u*5*Math.PI)*25,1,0];const v=(u-.2)/.8;return[...arc(v,260),1+Math.sin(v*Math.PI),v*720]}
@@ -243,26 +341,28 @@ const nm=i=>P[i].name||`Player ${i+1}`;
 const esc=v=>String(v).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const snd=k=>{S[k]();fx=[fx[0]+1,k];push()};
 const mine=p=>!p.ai&&(!p.peer||p.peer===me);
-function push(){if(mode=='friends'&&R&&P.length)R.presence({s:{P,cur,tn,over,busy,fx,left,traps,gm}})}
+function push(){if(mode=='friends'&&R&&P.length)R.presence({s:{P,cur,tn,over,busy,fx,left,traps,gm,map,ask}})}
 const DECO=[['🌿','🌺','🌴','🦋'],['💧','🪷','🐟','🌊'],['🏛️','🗿','🏺','🌿'],['💎','🔮','🦇','✨'],['⛰️','🚩','☁️','🌲']];
 const SHADE=[['#7ed957','#2e8b3d'],['#6fd8ff','#1976b8'],['#f2c57c','#a8652f'],['#b388ff','#4a2a8a'],['#ffab91','#c2452f']];
 function draw(){let s='<defs>'+SHADE.map((c,z)=>`<linearGradient id="g${z}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')+'</defs>';
-for(let z=0;z<5;z++){s+=`<rect y="${800-z*200}" width="1000" height="200" fill="url(#g${z})"/>`;
-for(let i=0;i<18;i++)s+=`<text x="${(i%9)*112+45+(i>8?40:0)}" y="${800-z*200+(i>8?112:12)+(i%3)*5}" text-anchor="middle" font-size="30" opacity=".85">${DECO[z][(i*3+z)%4]}</text>`}
+const SH=M[map].shade||SHADE,DC=M[map].deco||DECO;s=s.replace(/<defs>.*<\/defs>/,'<defs>'+SH.map((c,z)=>`<linearGradient id="g${z}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')+'</defs>');for(let z=0;z<5;z++){s+=`<rect y="${800-z*200}" width="1000" height="200" fill="url(#g${z})"/>`;
+for(let i=0;i<18;i++)s+=`<text x="${(i%9)*112+45+(i>8?40:0)}" y="${800-z*200+(i>8?112:12)+(i%3)*5}" text-anchor="middle" font-size="30" opacity=".85">${DC[z][(i*3+z)%4]}</text>`}
+if(map!='jungle')s+=scenery()+shore();
 let path='';for(let n=1;n<=100;n++)path+=(n>1?'L':'M')+xy(n);
 for(const[c,w]of[['#5a3418',58],['#d9a866',44]])s+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-for(let n=1;n<=100;n++){const[x,y]=xy(n),k=E[n]?.[1]||(TOR.includes(n)?'n':''),icon=n==100?'🏆':k=='n'?'🌪':k?T[k][0]:'';
-const fill=n==100?'#ffc93c':!k?'#fff3d0':k=='n'?'#8e5bd9':'zmet'.includes(k)?'#2fbf4a':'#e53935';
+for(let n=1;n<=100;n++){const[x,y]=xy(n),k=E[n]?.[1]||(TOR.includes(n)?'n':''),icon=n==100?'🏆':k=='n'?WILD[0][0]:k?T[k][0]:special(n)?(AUTO.includes(n)?'🛺':'🚦'):'';
+const fill=n==100?'#ffc93c':!k&&icon?'#fff3d0':!k?'#fff3d0':k=='n'?'#8e5bd9':'zmet'.includes(k)?'#2fbf4a':'#e53935';
+if(k)s+=`<circle cx="${x}" cy="${y}" r="33" fill="#fff3d0" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev">`;
 s+=`<circle cx="${x}" cy="${y+4}" r="${icon?40:33}" fill="#0004"/><circle cx="${x}" cy="${y}" r="${icon?40:33}" fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"/>`;
-s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`}
-s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${ART(p.a)}</g>`).join('');$('board').innerHTML=s}
+s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`;if(k)s+='</g>'}
+s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${ART(p.a)}</g>`).join('')+overlay();$('board').innerHTML=s}
 function update(){P.forEach((p,i)=>{const[x,y]=p.pos?xy(p.pos):[20,985];$('t'+i).style.transform=`translate(${x+(i%4)*14-21}px,${y+([-8,18,-34][Math.floor(i/4)])}px)`});
 const p=P[cur];$('who').innerHTML=P.map((q,i)=>`<span class="chip${i==cur&&!over?' on':''}">${A[q.a][0]} ${esc(nm(i))}${q===you()?' (you)':''}</span>`).join('');
 P.forEach((q,i)=>{$('t'+i).classList.toggle('cur',i==cur&&!over);$('t'+i).style.display=q.gone?'none':''});
 $('roll').disabled=busy||over||!mine(p);
 $('abil').style.visibility=mine(p)&&!over&&![3,6].includes(p.a)?'visible':'hidden';
-$('abil').disabled=busy||p.cd>0||!target(p);$('abil').textContent=`${p.a==7?'Jaw snap':A[p.a][2].split(':')[0]}`;if(picking!==null&&picking!==tn){picking=null;$('dlg').close()}$('again').hidden=!(over&&mode!='join'&&P.filter(q=>!q.gone).length>1);paint();tell();push()}
-const spots=p=>Array.from({length:Math.min(p.pos,99)},(_,i)=>i+1).filter(n=>n>1&&!E[n]&&!TOR.includes(n)&&!traps.some(x=>x[0]==n));
+$('abil').disabled=busy||p.cd>0||!target(p);$('abil').textContent=`${p.a==7?'Jaw snap':A[p.a][2].split(':')[0]}`;if(picking!==null&&picking!==tn){picking=null;$('dlg').close()}$('again').hidden=!(over&&mode!='join'&&P.filter(q=>!q.gone).length>1);paint();sky();offer();tell();push()}
+const spots=p=>Array.from({length:Math.min(p.pos,99)},(_,i)=>i+1).filter(n=>n>1&&!E[n]&&!TOR.includes(n)&&!special(n)&&!traps.some(x=>x[0]==n));
 function target(p){const o=P.filter(q=>q!==p&&!q.rank).sort((x,y)=>y.pos-x.pos);
 if(p.a==0)return p.pos+3<=100;if(p.a==4)return p.pos+4<=100;if(p.a==5)return p.pos+7<=100;
 if(p.a==1)return o.find(q=>q.pos>p.pos&&q.pos-p.pos<=10);
@@ -273,7 +373,8 @@ return false}
 let hide;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>t.classList.remove('on'),2500)}
 function announce(m){say(m)}
-function next(){const p=P[cur];if(p.cd)p.cd--;if(!over)do{cur=(cur+1)%P.length}while(P[cur].rank);tn++;busy=false;update();if(!over&&P[cur].ai)ai()}
+async function next(){const p=P[cur],g=gm;if(p.cd)p.cd--;busy=true;let held=[];if(!over)for(;;){do{cur=(cur+1)%P.length}while(P[cur].rank);if(!P[cur].skip)break;P[cur].skip=0;held.push(nm(cur))}tn++;
+if(held.length){say(`🚦 ${held.join(', ')} waits at the signal`,'c');update();await wait(1800)}await weather();if(g!=gm)return;busy=false;update();if(!over&&P[cur].ai)ai()}
 function arrive(p){if(p.pos!=100||p.rank)return;p.rank=1+P.filter(q=>q.rank&&!q.gone).length;const rest=P.filter(q=>!q.rank);if(rest.length==1){rest[0].rank=P.filter(q=>!q.gone).length;over=true}else say(`${nm(P.indexOf(p))} reached 100!`,'win')}
 let told=false;
 function tell(){const y=you();if(!y?.rank||told)return;told=true;S.win();show(`<h2>${y.rank==1?'🎉 You win!':`You lost. You finished in position ${y.rank}.`}</h2>${over&&mode!='join'&&P.filter(q=>!q.gone).length>1?'<button onclick="rematch()">Rematch</button>':''}${mode=='join'?'<p>The host can start a rematch.</p>':''}`)}
@@ -301,11 +402,13 @@ if(p.pos+d>100){say(`${nm(cur)} needs exactly ${100-p.pos} to finish.`);await wa
 for(let i=0;i<d;i++){p.pos++;snd('hop');update();await wait(230)}
 let to,k;if(E[p.pos])[to,k]=E[p.pos];else if(TOR.includes(p.pos)){k='n';to=Math.min(99,p.pos-6+Math.floor(Math.random()*15))}
 const hit=k?-1:traps.findIndex(x=>x[0]==p.pos&&x[2]!=cur);if(hit>=0){const x=traps[hit];x[4]=1;[,k,,to]=x;update()}
-if(k){const back=to<p.pos,name=k=='n'?'Tornado':T[k][1];
+if(k){const back=to<p.pos,name=k=='n'?WILD[0][1]:T[k][1];
 const river=p.a==7&&k=='c',guard=!p.cd&&((p.a==3&&'rn'.includes(k))||(p.a==6&&'qb'.includes(k)));
 if(back&&(river||guard)){if(guard)p.cd=4;await cast(cur,p.a,p.pos,p.pos,-1);announce(`${nm(cur)} used ${A[p.a][2].split(':')[0]}\nBlocked the ${name}`);await wait(1800)}
-else{say(`${T[k]?T[k][0]:'🌪'} ${name}!\n${nm(cur)} ${back?'goes back':'moves forward'} to ${to}`,k);await wait(500);fx=[fx[0]+1,'go',[cur,p.pos,to,k]];push();await travel(cur,p.pos,to,k);p.pos=to}
-update();await wait(900)}}
+else{say(`${T[k]?T[k][0]:WILD[0][0]} ${name}!\n${nm(cur)} ${back?'goes back':'moves forward'} to ${to}`,k);await wait(500);fx=[fx[0]+1,'go',[cur,p.pos,to,k]];push();await travel(cur,p.pos,to,k);p.pos=to}
+update();await wait(900)}
+else if(map!='jungle'&&AUTO.includes(p.pos))await rickshaw(p);
+if(map=='bengaluru'&&SIGNAL.includes(p.pos)&&red()){p.skip=1;say(`🔴 Red light!\n${nm(cur)} misses the next turn`,'c');await wait(1800)}}
 if(traps.some(x=>x[4])){traps=traps.filter(x=>!x[4]);update()}arrive(p);next()}
 async function ai(){const g=game;await wait(900);if(over||g!=game)return;const p=P[cur];if(!p.cd&&target(p))await useAbility();if(!over&&P[cur]===p)turn()}
 function show(h){$('dbody').innerHTML=h;$('dlg').showModal()}
@@ -319,13 +422,13 @@ const playing=()=>P.length&&!over?1:0;
 async function ping(){try{const r=await(await fetch(`/ping?id=${myId}&playing=${playing()}`)).json();$('counts').textContent=`🟢 ${r.online} online · ${r.playing} playing now`}catch{$('counts').textContent=''}}
 ping();setInterval(ping,10000);
 async function online(){mode='online';tone(1,2,.01);searching=true;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=true;$('cl').hidden=true;
-const go=$('go');go.hidden=true;go.textContent='Play with AI instead';go.onclick=()=>{searching=false;mode='ai';$('n').value=4;start()};
+const go=$('go');go.hidden=true;go.textContent='Play with AI';go.onclick=()=>{searching=false;mode='ai';$('n').value=4;start()};
 $('lobby').textContent='Looking for players…';const began=Date.now();
 while(searching){let r;try{r=await(await fetch(`/match?id=${myId}`)).json()}catch{$('lobby').textContent='Cannot reach the server. Retrying…';await wait(3000);continue}
 if(!searching)return;
 if(r.room){searching=false;return joinMatch(r)}
-$('lobby').textContent=r.startsIn!=null?`${r.waiting} players in the lobby (up to ${r.need}). Starting in ${r.startsIn}s`:'Waiting for another player to join…';
-go.hidden=!(r.waiting<2&&Date.now()-began>10000);
+$('lobby').textContent=r.startsIn!=null?`${r.waiting} players in the lobby (up to ${r.need}). Starting in ${r.startsIn}s`:Date.now()-began<60000?`Waiting for another player to join… (${Math.floor((Date.now()-began)/1000)}s)`:'No one has joined yet. Keep waiting, or play with AI.';
+go.hidden=!(r.waiting<2&&Date.now()-began>=60000);
 await wait(1500)}}
 async function joinMatch(r){$('go').hidden=true;$('lobby').textContent=`${r.players} players matched. Starting…`;
 try{await enter(r.room)}catch{$('lobby').textContent='Could not join the match. Go back and try again.';return}
@@ -333,13 +436,13 @@ if(r.host){mode='friends';R.presence({host:true});$('n').value=r.players;for(let
 else{mode='join';R.presence({join:true});R.onPeers(follow)}}
 // remove the offline helper that the earlier install feature added
 navigator.serviceWorker?.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
-async function pick(m){if(m=='online')return online();mode=m;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=m=='join';$('cl').hidden=m!='join';$('go').textContent=m=='join'?'Join party':'Start the race';
+async function pick(m){$('mapline').textContent=m=='join'?'':`Map: ${M[map].name}`;if(m=='online')return online();mode=m;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=m=='join';$('cl').hidden=m!='join';$('go').textContent=m=='join'?'Join party':'Start the race';
 if(m=='ai')return;
 if(!room){$('lobby').textContent='Online play is not available here. Check your connection and try again.';$('go').disabled=true;return}
 if(m=='friends'){const c=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
 try{await enter(c)}catch{$('lobby').textContent='Could not create a party. Go back and try again.';return}
 const cp=$('copy'),ic=cp.innerHTML;$('codeline').hidden=false;$('pc').textContent=c;cp.onclick=async()=>{try{await navigator.clipboard.writeText(c)}catch{const t=document.createElement('textarea');t.value=c;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)return $('lobby').textContent='Copy failed. Select the code to copy it.'}cp.textContent='✓';cp.style.lineHeight='22px';setTimeout(()=>{cp.innerHTML=ic;cp.style.lineHeight='0'},2000)};refresh=()=>{const n=+$('n').value,list=[me,...guests().map(p=>p.peer)].slice(0,n).map(id=>({peer:id,name:id===me?myName:String(R.peers().find(p=>p.peer===id)?.presence.name||'').slice(0,16)}));
-roster(list,n);$('lobby').textContent='Empty seats become AI when you start.';const j=JSON.stringify([n,list]);if(j!==sent){sent=j;seats=list;R.presence({host:true,lobby:{n,list}})}};
+roster(list,n);$('lobby').textContent='Empty seats become AI when you start.';const j=JSON.stringify([n,list,map]);if(j!==sent){sent=j;seats=list;R.presence({host:true,lobby:{n,list,map}})}};
 R.onPeers(()=>{if(!P.length)refresh();else hostHear()});$('n').onchange=refresh;refresh()}}
 let myName='',editing=false,refresh,sent='',seats=[];
 function roster(list,n){if(editing)return;$('roster').innerHTML=Array.from({length:n},(_,i)=>{const q=list[i],own=q&&q.peer===me,name=q?String(q.name||`Player ${i+1}`).slice(0,16):'AI player';return `<div class="seat"><i style="background:${PC[i]}">${q?esc(name[0].toUpperCase()):'🤖'}</i><span>${esc(name)}${own?' (you)':''}</span>${own?'<button id="edit" aria-label="Edit your name">✏️</button>':''}</div>`}).join('');
@@ -360,14 +463,16 @@ if(!over&&i==cur&&!busy)next();else update()}
 // if the host leaves, the next connected player takes over running the match
 function takeover(hostPeer){if(!P.length||over)return;const here=R.peers(),there=q=>q.peer&&q.peer!==hostPeer&&!q.gone&&here.some(x=>x.peer===q.peer);
 const heir=P.find(there);if(!heir||heir.peer!==me)return;
-mode='friends';busy=false;sent='';seats=P.map(q=>({peer:q.peer,name:q.name}));R.presence({join:false,host:true});
+mode='friends';busy=false;ask=null;sent='';seats=P.map(q=>({peer:q.peer,name:q.name}));R.presence({join:false,host:true});
 P.forEach((q,i)=>{if(q.peer&&!there(q))leave(i)});
 R.onPeers(()=>P.length&&hostHear());seenTurn=-1;update();if(!over&&P[cur].ai)ai()}
 let hostId;
 function hostHear(){const here=R.peers();let changed=false;
 P.forEach((p,i)=>{if(p.peer&&p.peer!==me&&!here.some(x=>x.peer===p.peer))leave(i)});
 const p=P[cur],q=here.find(x=>x.peer===p.peer&&!x.sameTab),act=q?.presence.act;
-if(!act||busy||over||act[1]!==tn||seen[q.peer]===act[2])return;seen[q.peer]=act[2];
+if(!act||over||act[1]!==tn||seen[q.peer]===act[2])return;
+if(act[0]=='ride'){if(ask===tn&&answer){seen[q.peer]=act[2];answer(act[3]?1:0)}return}
+if(busy)return;seen[q.peer]=act[2];
 if(act[0]=='roll')turn();else if(!p.cd&&target(p))useAbility(num(act[3],0,99))}
 async function useAbility(n){if(busy)return;busy=true;update();const p=P[cur];await ability(n);if(p.rank)next();else{busy=false;update()}}
 const num=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
@@ -375,12 +480,12 @@ let last=0,asked=false,lost;
 function follow(){if(mode!='join')return;const h=R.peers().find(p=>!p.sameTab&&p.presence.host),st=h?.presence.s;
 if(!h){clearTimeout(lost);lost=setTimeout(()=>{if(mode!='join'||R.peers().some(p=>p.presence.host))return;if(P.length)takeover(hostId);else{$('lobby').textContent='The host left. Go back to start again.'}},2000);return}
 hostId=h.peer;
-if(!st||!Array.isArray(st.P)){const l=h.presence.lobby;if(Array.isArray(l?.list)){const n=num(l.n,2,10),list=l.list.slice(0,n);refresh=follow;roster(list,n);$('go').hidden=true;$('lobby').textContent=list.some(x=>x.peer===me)?'Waiting for the host to start.':'This party is full.'}return}
-const first=!P.length;P=st.P.slice(0,10).map(p=>({a:num(p.a,0,9),pos:num(p.pos,0,100),cd:num(p.cd,0,9),ai:!!p.ai,peer:p.peer,rank:num(p.rank,0,99),gone:p.gone?1:0,name:String(p.name||'').slice(0,16)}));
+if(!st||!Array.isArray(st.P)){const l=h.presence.lobby;if(Array.isArray(l?.list)){const n=num(l.n,2,10),list=l.list.slice(0,n);refresh=follow;if(l.map&&l.map!==map)setMap(String(l.map));$('mapline').textContent=`Map: ${M[map].name}`;roster(list,n);$('go').hidden=true;$('lobby').textContent=list.some(x=>x.peer===me)?'Waiting for the host to start.':'This party is full.'}return}
+const first=!P.length;if(st.map&&st.map!==map){setMap(String(st.map));if(!first)draw()}ask=st.ask==null?null:num(st.ask,0,1e6);P=st.P.slice(0,10).map(p=>({a:num(p.a,0,9),pos:num(p.pos,0,100),cd:num(p.cd,0,9),ai:!!p.ai,skip:p.skip?1:0,peer:p.peer,rank:num(p.rank,0,99),gone:p.gone?1:0,name:String(p.name||'').slice(0,16)}));
 if(!first&&st.gm!==gm){gm=st.gm;told=false;$('dlg').close();draw();reveal()}
 if(first){gm=st.gm;if(!P.some(p=>p.peer===me)){P=[];$('lobby').textContent='That race already started or is full.';return}board();reveal()}
 cur=num(st.cur,0,P.length-1);tn=num(st.tn,0,1e6);busy=!!st.busy;traps=(Array.isArray(st.traps)?st.traps:[]).slice(0,40).map(x=>[num(x[0],1,99),x[1]=='r'?'r':'b',num(x[2],0,9),num(x[3],1,99),x[4]?1:0]);over=!!st.over;left=num(st.left,0,30);
-if(st.fx&&st.fx[0]!==last){last=st.fx[0];if(st.fx[1]=='cast'&&Array.isArray(st.fx[2])){const c=st.fx[2].map(n=>num(n,-1,100));if(c[0]>=0)cast(...c);S.power()}else if(st.fx[1]=='go'&&Array.isArray(st.fx[2])){const g=st.fx[2];travel(num(g[0],0,9),num(g[1],0,100),num(g[2],0,100),String(g[3]));if(Object.hasOwn(S,g[3]))S[g[3]]()}else if(st.fx[1]=='toast'){toast(String(st.fx[2]));if(Object.hasOwn(S,st.fx[3]))S[st.fx[3]]()}else if(st.fx[1]=='dice')anim(num(st.fx[2],1,6));else if(Object.hasOwn(S,st.fx[1]))S[st.fx[1]]()}
+if(st.fx&&st.fx[0]!==last){last=st.fx[0];if(st.fx[1]=='cast'&&Array.isArray(st.fx[2])){const c=st.fx[2].map(n=>num(n,-1,100));if(c[0]>=0)cast(...c);S.power()}else if(st.fx[1]=='go'&&Array.isArray(st.fx[2])){const g=st.fx[2];travel(num(g[0],0,9),num(g[1],0,100),num(g[2],0,100),String(g[3]));if(Object.hasOwn(S,g[3]))S[g[3]]();else if(g[3]=='a')S.z()}else if(st.fx[1]=='toast'){toast(String(st.fx[2]));if(Object.hasOwn(S,st.fx[3]))S[st.fx[3]]()}else if(st.fx[1]=='dice')anim(num(st.fx[2],1,6));else if(Object.hasOwn(S,st.fx[1]))S[st.fx[1]]()}
 update();clock()}
 $('go').onclick=async()=>{tone(1,2,.01);if(mode!='join')return start();
 const c=$('code').value.trim();if(!/^[a-z0-9]{5}$/i.test(c))return $('lobby').textContent='Enter the 5-character party code.';
@@ -389,7 +494,7 @@ const send=(k,n)=>R.presence({act:[k,tn,Date.now(),n||0]});
 $('roll').onclick=()=>mode=='join'?send('roll'):turn();
 $('abil').onclick=()=>{const p=P[cur];if(p.a>7&&target(p))return pickSpot();mode=='join'?send('abil'):useAbility()};
 $('exit').onclick=()=>{if(over||!P.length)return location.reload();show(`<h2>Leave the game?</h2><p>${mode=='ai'?'This match will end.':'You will be removed from the board. If only one player is left, they win.'}</p><button onclick="location.reload()">Leave game</button>`)};
-$('info').onclick=()=>{const p=you();show('<h2>Your animal</h2>'+(p?animal(p.a)+`<p>${p.cd?'Ability refills in '+p.cd+' turn(s)':'Ability ready'}</p>`:'')+rules()+jungle())};
+$('info').onclick=()=>{const p=you();show('<h2>Your animal</h2>'+(p?animal(p.a)+`<p>${p.cd?'Ability refills in '+p.cd+' turn(s)':'Ability ready'}</p>`:'')+rules()+jungle()+extras())};
 $('close').onclick=()=>$('dlg').close();
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
 </script></body></html>
