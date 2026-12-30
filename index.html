@@ -76,6 +76,7 @@ dialog#maps{background:#10231f;color:#fff8e1;border-color:#ffc93c;text-align:cen
 @media(orientation:landscape) and (min-width:900px){#game{background:var(--sky) left 12px bottom 40px/min(22vw,360px) no-repeat,var(--sky) right 12px bottom 40px/min(22vw,360px) no-repeat}}
 #game.urgent{background:#8e1c1c}
 .ev.hid{visibility:hidden}.rain{opacity:0;transition:opacity .8s}#board.wet .rain{opacity:.55}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
+.page,dialog{scrollbar-width:none}.page::-webkit-scrollbar,dialog::-webkit-scrollbar{display:none}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
 <div id="menu"><button id="mapbtn" aria-haspopup="dialog"></button><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
