@@ -3,26 +3,30 @@ const http=require('http'),fs=require('fs'),path=require('path'),{randomUUID}=re
 const page=path.join(__dirname,'index.html'),rooms=new Map(),PORT=process.env.PORT||3000;
 const share=room=>{const data=JSON.stringify({peers:[...room.values()].map(c=>({peer:c.id,presence:c.presence}))});room.forEach(c=>c.res.write(`data: ${data}\n\n`));};
 const files={'/icon-192.png':'image/png','/icon-512.png':'image/png'};
-// Online play: who is on the site, and one lobby of up to 10 players.
+// Online play: who is on the site, and a lobby of up to 10 players for each map (plus Auto).
+const MAPS=['jungle','mumbai','bengaluru','chennai','delhi'];
 const online=new Map(),queues=new Map(),matched=new Map(),WAIT=30000;
 const sweep=(map,age)=>map.forEach((v,k)=>Date.now()-v.seen>age&&map.delete(k));
-function match(id,size){
+function match(id,size,map){
   const now=Date.now();sweep(matched,30000);
-  if(!queues.has(size))queues.set(size,{people:new Map(),readyAt:0});
-  const q=queues.get(size);sweep(q.people,6000);
+  // Auto players join whichever map already has the most people waiting.
+  if(map==='auto'){let best=0;queues.forEach((other,k)=>{if(k==='auto')return;sweep(other.people,6000);const n=other.people.size-(other.people.has(id)?1:0);if(n>best){best=n;map=k;}});}
+  if(!queues.has(map))queues.set(map,{people:new Map(),readyAt:0});
+  const q=queues.get(map);queues.forEach((other,k)=>k!==map&&other.people.delete(id));sweep(q.people,6000);
   if(!matched.has(id)){
     if(q.people.size<1000)q.people.set(id,{seen:now});
     if(q.people.size<2)q.readyAt=0;else q.readyAt=q.readyAt||now;
     // start when full, or 30 seconds after a second player joins
     if(q.people.size>=size||(q.readyAt&&now-q.readyAt>=WAIT)){
-      const ids=[...q.people.keys()].slice(0,size),room='jm-'+randomUUID().replace(/-/g,'').slice(0,5);
-      ids.forEach((k,i)=>{q.people.delete(k);matched.set(k,{room,host:i===0,players:ids.length,size,seen:now});});
+      const ids=[...q.people.keys()].slice(0,size),room='jm-'+randomUUID().replace(/-/g,'').slice(0,5),
+        played=map==='auto'?MAPS[Math.floor(Math.random()*MAPS.length)]:map;
+      ids.forEach((k,i)=>{q.people.delete(k);matched.set(k,{room,map:played,host:i===0,players:ids.length,size,seen:now});});
       q.readyAt=0;
     }
   }
   const found=matched.get(id);
-  if(found){matched.delete(id);return{room:found.room.slice(3),host:found.host,players:found.players,size:found.size};}
-  return{waiting:q.people.size,need:size,startsIn:q.readyAt?Math.max(0,Math.ceil((WAIT-(now-q.readyAt))/1000)):null};
+  if(found){matched.delete(id);return{room:found.room.slice(3),map:found.map,host:found.host,players:found.players,size:found.size};}
+  return{map,waiting:q.people.size,need:size,startsIn:q.readyAt?Math.max(0,Math.ceil((WAIT-(now-q.readyAt))/1000)):null};
 }
 const json=(res,body)=>{res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body));};
 http.createServer((req,res)=>{
@@ -33,9 +37,10 @@ http.createServer((req,res)=>{
   if(url.pathname==='/ping'){
     sweep(online,70000);
     if(known&&online.size<10000)online.set(id,{seen:Date.now(),playing:url.searchParams.get('playing')==='1'});
-    return json(res,{online:online.size,playing:[...online.values()].filter(v=>v.playing).length});
+    const waiting={};queues.forEach((q,k)=>{sweep(q.people,6000);if(q.people.size<2)q.readyAt=0;waiting[k]=q.people.size});
+    return json(res,{waiting,online:online.size,playing:[...online.values()].filter(v=>v.playing).length});
   }
-  if(url.pathname==='/match'){if(!known){res.writeHead(400);return res.end();}return json(res,match(id,10));}
+  if(url.pathname==='/match'){if(!known){res.writeHead(400);return res.end();}const map=url.searchParams.get('map')||'auto';return json(res,match(id,10,MAPS.includes(map)||map==='auto'?map:'auto'));}
   if(Object.hasOwn(files,url.pathname)){
     res.writeHead(200,{'Content-Type':files[url.pathname],'Cache-Control':'no-cache'});
     return fs.createReadStream(path.join(__dirname,url.pathname.slice(1))).pipe(res);

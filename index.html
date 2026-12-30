@@ -63,13 +63,18 @@ dialog{width:min(900px,94vw);max-width:none}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:16px auto}
 #sky{margin-right:auto;background:#000a;border-radius:18px;padding:6px 12px;font-weight:800;font-size:.9rem;white-space:nowrap}
 .modes button:last-child{grid-column:1/-1}
+.mapline{font-size:1.25rem;margin:16px 0 4px}#mapsel{font:inherit;border-radius:12px;padding:8px 14px;background:#fff3d0;color:#3b1f0b;border:3px solid #ffc93c;min-width:12em}
+#game{background:var(--sky) center 58px/min(100%,520px) no-repeat,var(--sky) center calc(100% - 92px)/min(100%,520px) no-repeat}
+@media(orientation:landscape) and (min-width:900px){#game{background:var(--sky) left 12px bottom 40px/min(22vw,360px) no-repeat,var(--sky) right 12px bottom 40px/min(22vw,360px) no-repeat}}
+#game.urgent{background:#8e1c1c}
+#maps small.wait{color:#ffe600;font-weight:800}
 #maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:760px;margin:8px auto}
 #maps button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;text-shadow:0 1px 3px #000a;border:4px solid transparent}
 #maps button span{font-size:1.8rem}#maps small{font:600 .72rem Nunito,sans-serif}#maps button[aria-pressed=true]{border-color:#ffc93c}
 #board.fog .ev{visibility:hidden}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
-<div id="menu"><h2>Pick your map</h2><div id="maps"></div><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
+<div id="menu"><p class="mapline"><label>Map <select id="mapsel"></select></label></p><p id="maptag" class="note"></p><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
 <div id="setup" hidden><p id="mapline" class="note"></p><p id="pl"><label>Total players <select id="n"></select></label></p><p id="cl" hidden><label>Party code <input id="code" maxlength="5" autocomplete="off" style="font:inherit;padding:6px;width:8em;text-transform:uppercase"></label></p><p id="codeline" hidden style="font-size:1.5rem">Party code: <b id="pc"></b> <button id="copy" aria-label="Copy party code" title="Copy party code" style="padding:8px 10px;line-height:0;margin-left:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" style="flex:none;width:22px;vertical-align:middle"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></p><div id="roster"></div><p id="lobby" aria-live="polite"></p><p><button id="go"></button> <button id="back">Back</button></p></div><div id="rules"></div></div>
 <div id="game"><svg id="board" viewBox="0 0 1000 1000"></svg>
 <div id="top"><button id="exit" aria-label="Exit game">Exit</button><div id="sky" hidden></div><div id="who"></div><button id="snd" aria-label="Sound">🔊</button><button id="info" aria-label="Game guide">ⓘ</button></div>
@@ -93,6 +98,7 @@ window.claude={use:async()=>({join:code=>new Promise((done,fail)=>{
 </script>
 <script>
 const $=id=>document.getElementById(id);
+const range=n=>Array.from({length:n},(_,i)=>i);
 const A=[['🦊','Fox','Quick dash: run 3 extra spaces'],['🐺','Wolf','Pack run: run up to join a rival up to 10 ahead'],['🐯','Tiger','Pounce: leap onto a rival up to 6 ahead and knock them back 3'],['🐻','Bear','Too heavy to budge: automatically stands firm against rockslides and tornadoes'],['🐰','Rabbit','Super hop: jump 4 spaces'],['🐵','Monkey','Vine swing: swing 3 to 7 spaces ahead'],['🦌','Deer','Nimble leap: automatically clears quicksand and collapsing bridges'],['🐊','Croc','River ruler: never swept back by crocodile river. Jaw snap: drag a rival ahead back 4'],['🐘','Elephant','Boulder stomp: hide a rockslide on your space or behind you (back 8)'],['🦫','Beaver','Gnaw bridge: hide a collapsing bridge on your space or behind you (back 6)']];
 let traps=[];
 const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,H=(d,f,st='#3b1f0b',w=2)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -127,7 +133,7 @@ const rules=()=>'<h2>How to play</h2><p>Take turns rolling one die. Land exactly
 const guide=()=>rules()+'<h2>Animals</h2><div class="cards">'+A.map((a,i)=>animal(i)).join('')+'</div>'+jungle()+extras();
 const you=()=>mode=='ai'?P.find(p=>!p.ai):P.find(p=>p.peer===me);
 
-// City maps: same spaces and rules everywhere, with their own names, scenery, sounds and twist.
+// City maps: each has its own board, names, scenery, sounds and twist.
 const M={
 jungle:{name:'Jungle',icon:'🌴',tag:'The classic race to the summit',bg:['#4caf50','#1b4d2e']},
 mumbai:{name:'Mumbai',icon:'🌧️',tag:'Monsoon: everyone slides back',bg:['#2b4c7e','#1f7a8c'],
@@ -158,11 +164,10 @@ const AUTO=[11,39,70],SIGNAL=[12,34,56,76,91];
 let map='jungle';
 const JT=JSON.parse(JSON.stringify(T)),JB={...BOOST},JR={...TRAP},JW=[...WILD[0]];
 const special=n=>map!='jungle'&&(AUTO.includes(n)||(map=='bengaluru'&&SIGNAL.includes(n)));
-function setMap(k){if(!Object.hasOwn(M,k))k='jungle';map=k;const c=M[k];
+function setMap(k){if(!Object.hasOwn(M,k))k='jungle';map=k;const c=M[k];setBoard(k);dress(k);
  for(const e in T){const v=c.ev?.[e];T[e]=v?[v[0],v[1]]:JT[e];const o=e in JB?BOOST:TRAP;o[e]=v?v[2]:(e in JB?JB[e]:JR[e])}
  WILD[0]=c.wild?[c.wild[0],c.wild[1],JW[2]]:JW;
- document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.map==k));
- $('rules').innerHTML=guide()}
+  $('rules').innerHTML=guide()}
 const ability$=i=>{const s=A[i][2];return map=='jungle'?s:s.replace(/rockslides and tornadoes/,`${T.r[1].toLowerCase()} and ${WILD[0][1].toLowerCase()}`).replace(/quicksand and collapsing bridges/,`${T.q[1].toLowerCase()} and ${T.b[1].toLowerCase()}`).replace(/crocodile river/,T.c[1].toLowerCase()).replace(/rockslide/g,T.r[1].toLowerCase()).replace(/collapsing bridge|bridge/g,T.b[1].toLowerCase())};
 const extras=()=>map=='jungle'?'':`<h2>${M[map].name} special</h2><p class="note">Route: ${M[map].zones.join(' → ')}</p><div class="cards">${row(M[map].twist[0],M[map].twist[1],M[map].twist[2],'#1e88e5')}${row('🛺','Auto-rickshaw','Take a gamble and end up anywhere from 6 back to 10 ahead, or walk and stay put','#ffc93c')}</div>`;
 const fogged=()=>map=='delhi'&&Math.floor(tn/6)%2==1;
@@ -197,17 +202,6 @@ async function cityScene(k,el,a,b,g){const icon=k=='a'?'🛺':T[k][0],big=(t,n=1
   run(el,[T2(...a),{...T2(a[0],a[1],'scale(1.5)'),offset:.4},T2(...mid,'rotate(540deg) scale(1.7)'),T2(...b,'rotate(1080deg)')],2100,200);await wait(2400);return}
  mk(g,`<ellipse cx="${a[0]}" cy="${a[1]+28}" rx="95" ry="42" fill="#1a1a1a" stroke="#777" stroke-width="10"/>`+`<g transform="translate(${a[0]+105},${a[1]-20})">${big(icon,90)}</g>`);
  run(el,[T2(...a,'scale(1.4)'),T2(a[0],a[1]-50,'rotate(-25deg) scale(1.4)'),{...T2(a[0],a[1]+30,'rotate(400deg) scale(0)'),offset:.45},{...T2(b[0],b[1]-200,'rotate(720deg) scale(0)'),offset:.55},T2(b[0],b[1]-90,'scale(1.6)'),T2(...b)],2300);await wait(2400)}
-// Scenery drawn behind the route.
-function scenery(){const c=M[map];let s='';const sil='#0003';
- const arch=(x,y)=>`<path d="M${x},${y}v-120h150v120h-45v-55a30 30 0 0 0-60 0v55z" fill="${sil}"/><rect x="${x-10}" y="${y-140}" width="170" height="20" fill="${sil}"/>`;
- const tower=(x,y)=>[0,1,2,3,4].map(i=>`<rect x="${x+i*12}" y="${y-28*(i+1)}" width="${130-i*24}" height="25" rx="6" fill="${sil}"/>`).join('');
- const blocks=(y)=>range(14).map(i=>{const h=60+(i*47)%100;return `<rect x="${i*74}" y="${y-h}" width="56" height="${h}" fill="${sil}"/>`+range(4).map(j=>`<rect x="${i*74+10+j%2*24}" y="${y-h+14+Math.floor(j/2)*26}" width="10" height="12" fill="#ffd97a" opacity=".7"/>`).join('')}).join('');
- if(map=='mumbai')s+=arch(420,1000)+blocks(400)+`<path d="M180,200V40M180,40L60,190M180,40L300,190M780,200V40M780,40L660,190M780,40L900,190" stroke="#fff5" stroke-width="6" fill="none"/>`;
- if(map=='bengaluru')s+=blocks(800)+`<path d="M0,200Q200,40 400,200Q600,0 850,200Z" fill="${sil}"/>`;
- if(map=='chennai')s+=tower(430,800)+`<path d="M860,200L885,40h30L940,200Z" fill="#fff8"/><rect x="882" y="40" width="36" height="30" fill="#e53935"/>`;
- if(map=='delhi')s+=arch(420,200)+tower(90,800)+arch(760,800);
- return s}
-function shore(){return map!='chennai'?'':[1,4,7].map(r=>`<rect y="${900-r*100}" width="1000" height="100" fill="#0277bd" stroke="#fff" stroke-width="7" stroke-dasharray="30 18" opacity=".85"/>`).join('')}
 function overlay(){if(map=='mumbai'||map=='chennai'){const rain=map=='mumbai';return `<g style="pointer-events:none" opacity=".55">`+range(rain?90:24).map(i=>{const x=(i*137)%1000,y=(i*263)%1000;return rain?`<path d="M${x},${y}l-9,28" stroke="#e3f3ff" stroke-width="3"><animateTransform attributeName="transform" type="translate" from="0 -60" to="-20 60" dur="${.45+i%3*.1}s" repeatCount="indefinite"/></path>`:`<path d="M${x},${y}q20,-12 40,0t40,0" stroke="#fff" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="${3+i%3}s" repeatCount="indefinite"/></path>`}).join('')+'</g>'}
  if(map=='delhi')return `<g class="mist" style="pointer-events:none">`+range(14).map(i=>`<ellipse cx="${(i*271)%1000}" cy="${(i*173)%1000}" rx="230" ry="90" fill="#eef1f5" opacity=".28"><animate attributeName="cx" values="${(i*271)%1000-90};${(i*271)%1000+90};${(i*271)%1000-90}" dur="${7+i%4}s" repeatCount="indefinite"/></ellipse>`).join('')+'</g>';return ''}
 // City background sounds, made in code.
@@ -217,9 +211,48 @@ function ambience(n){const r=Math.random();if(map=='mumbai'){if(n%8==0)hiss(2.7,
  if(map=='bengaluru'&&r<.05)[0,.18].forEach(d=>tone(430,420,.12,'square',d,.025));
  if(map=='chennai'){if(n%14==0)hiss(3,700,.14);if(r<.03)tone(880,870,1.4,'sine',0,.04)}
  if(map=='delhi'&&r<.05)[0,.12,.3,.42].forEach(d=>tone(2100,2000,.09,'triangle',d,.035))}
-$('maps').innerHTML=Object.entries(M).map(([k,c])=>`<button data-map="${k}" aria-pressed="${k=='jungle'}" style="background:linear-gradient(135deg,${c.bg})"><span>${c.icon}</span><b>${c.name}</b><small>${c.tag}</small></button>`).join('');
-document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>setMap(b.dataset.map));
+let choice='auto';
+const anyMap=()=>{const k=Object.keys(M);return k[Math.floor(Math.random()*k.length)]};
+const TAG='Auto: join players waiting on any map, or get a surprise city';
+$('mapsel').innerHTML='<option value="auto">🎲 Auto</option>'+Object.entries(M).map(([k,c])=>`<option value="${k}">${c.icon} ${c.name}</option>`).join('');
+$('maptag').textContent=TAG;
+$('mapsel').onchange=()=>{choice=$('mapsel').value;setMap(choice=='auto'?'jungle':choice);$('maptag').textContent=choice=='auto'?TAG:M[choice].tag};
 
+// Each city has its own route, events, road, tiles, backdrop and skyline.
+const BOARDS={"mumbai":{"E":{"44":[55,"z"],"53":[72,"m"],"9":[19,"e"],"71":[81,"t"],"49":[67,"z"],"14":[29,"m"],"33":[43,"e"],"87":[77,"c"],"22":[4,"q"],"89":[74,"r"],"20":[3,"b"],"68":[57,"c"],"38":[28,"q"],"96":[84,"r"],"62":[52,"b"],"85":[65,"c"],"41":[25,"q"]},"TOR":[54,66,82]},"bengaluru":{"E":{"30":[51,"z"],"63":[84,"m"],"68":[79,"e"],"33":[54,"t"],"57":[67,"z"],"21":[42,"m"],"8":[23,"e"],"55":[73,"t"],"71":[62,"c"],"78":[58,"q"],"26":[16,"r"],"35":[18,"b"],"38":[19,"c"],"40":[28,"q"],"89":[69,"r"]},"TOR":[27,32,77,85]},"chennai":{"E":{"82":[95,"z"],"48":[69,"m"],"62":[83,"e"],"9":[20,"t"],"17":[31,"z"],"4":[24,"m"],"30":[45,"e"],"38":[49,"t"],"52":[63,"z"],"71":[60,"c"],"15":[3,"q"],"36":[23,"r"],"55":[43,"b"],"84":[65,"c"],"40":[25,"q"],"57":[44,"r"],"92":[74,"b"]},"TOR":[18,88]},"delhi":{"E":{"72":[93,"z"],"40":[58,"m"],"6":[24,"e"],"29":[42,"t"],"20":[30,"z"],"62":[71,"m"],"69":[81,"e"],"23":[45,"t"],"66":[44,"c"],"87":[68,"q"],"27":[8,"r"],"50":[31,"b"],"54":[43,"c"],"25":[14,"q"],"46":[26,"r"],"18":[3,"b"],"97":[86,"c"]},"TOR":[61,78,80]}};
+const JE=JSON.parse(JSON.stringify(E)),JTOR=[...TOR];
+function setBoard(k){const b=BOARDS[k]||{E:JE,TOR:JTOR};for(const n in E)delete E[n];Object.assign(E,JSON.parse(JSON.stringify(b.E)));TOR.splice(0,TOR.length,...b.TOR)}
+const DIAG=(()=>{const l=[];for(let d=0;d<19;d++){const c=Array.from({length:10},(_,x)=>[x,d-x]).filter(([,y])=>y>=0&&y<10);l.push(...(d%2?c.reverse():c))}return l})();
+const SPIRAL=(()=>{const l=[];let x=0,y=0,dx=1,dy=0;const seen=new Set();for(let n=0;n<100;n++){l.push([x,y]);seen.add(x+','+y);let a=x+dx,b=y+dy;if(a<0||a>9||b<0||b>9||seen.has(a+','+b)){[dx,dy]=[-dy,dx];a=x+dx;b=y+dy}x=a;y=b}return l})();
+function xy(n){const i=n-1,r=Math.floor(i/10),c=r%2?9-i%10:i%10;
+ if(map=='mumbai'){const up=r%2?9-i%10:i%10;return[50+r*100+Math.sin(up*.9)*26,950-up*100]}
+ if(map=='bengaluru'){const[a,b]=DIAG[i];return[50+a*100,950-b*100]}
+ if(map=='delhi'){const[a,b]=SPIRAL[i];return[50+a*100,950-b*100]}
+ if(map=='chennai')return[50+c*100,945-r*100+Math.sin(c*.85)*34];
+ return[50+c*100,950-r*100+Math.sin(c*1.4+r)*14]}
+const ROAD={jungle:[['#5a3418',58],['#d9a866',44]],mumbai:[['#20242e',62],['#8b93a6',48],['#fff',34,'6 16'],['#8b93a6',26]],bengaluru:[['#f4f4f4',60],['#3a3a40',50],['#ffd400',5,'18 16']],chennai:[['#a9743a',60],['#f6d79a',46],['#fff',4,'2 20']],delhi:[['#5e1f16',64],['#c9604a',50],['#f3d6b0',6,'26 8']]};
+// tile outline for each city
+function tile(x,y,r,attr){if(map=='mumbai')return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="9" ${attr}/>`;
+ const poly=(k,rot,inner)=>`<polygon points="${range(k).map(i=>{const a=rot+i*2*Math.PI/k,q=inner&&i%2?r*inner:r*1.1;return `${(x+q*Math.cos(a)).toFixed(1)},${(y+q*Math.sin(a)).toFixed(1)}`}).join(' ')}" stroke-linejoin="round" ${attr}/>`;
+ if(map=='bengaluru')return poly(6,0);if(map=='delhi')return poly(8,Math.PI/8);if(map=='chennai')return poly(20,0,.84);return `<circle cx="${x}" cy="${y}" r="${r}" ${attr}/>`}
+function backdrop(){const fill=(a,b)=>`<defs><linearGradient id="bk" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="-8" y="-8" width="1016" height="1016" rx="26" fill="url(#bk)"/>`;
+ if(map=='mumbai')return fill('#0d3b5c','#2f7f9e')+range(60).map(i=>`<path d="M${(i*173)%960},${(i*97)%1000}q22,-14 44,0t44,0" stroke="#bfe9ff" stroke-width="4" fill="none" opacity=".35"/>`).join('')+range(10).map(i=>`<rect x="${i*100+6}" y="0" width="88" height="1000" rx="30" fill="#39455f" opacity=".45"/>`).join('');
+ if(map=='bengaluru')return fill('#3f8f45','#8fd06a')+range(81).map(i=>{const x=100+(i%9)*100,y=100+Math.floor(i/9)*100;return `<circle cx="${x}" cy="${y}" r="${20+i%3*5}" fill="${['#2f7a38','#b98ad6','#2f7a38','#e98fb0'][i%4]}"/>`}).join('');
+ if(map=='chennai')return fill('#f3cd85','#ffe9bd')+range(10).map(r=>r%3==1?'':'').join('')+`<path d="M-8,-8H1008V300Q750,230 500,300T-8,300Z" fill="#35a9c4"/><path d="M-8,300Q242,370 500,300T1008,300" stroke="#fff" stroke-width="14" fill="none"/>`;
+ return fill('#c98a5a','#e9c59a')+range(9).map(i=>`<circle cx="500" cy="500" r="${70+i*80}" fill="none" stroke="#8e3b2c" stroke-width="10" opacity=".3"/>`).join('')+range(8).map(i=>`<path d="M500,500L${500+720*Math.cos(i*Math.PI/4)},${500+720*Math.sin(i*Math.PI/4)}" stroke="#8e3b2c" stroke-width="7" opacity=".25"/>`).join('')}
+// Skyline shown around the board.
+function skyline(k){const box=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,p=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,o=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,n=(k,f)=>range(k).map(f).join('');
+ let s='';
+ if(k=='mumbai')s=o(330,34,18,'#f4f1d0')+n(16,i=>{const h=30+(i*37)%55;return box(i*26,130-h,21,h,'#1d2747')+n(3,j=>box(i*26+4+j%2*9,138-h+j*13,4,6,'#ffd97a'))})+p('M250,130V30M250,32L200,126M250,32L300,126M340,130V46M340,48L305,126M340,48L380,126','none','#dfe8f5',3)+p('M130,150V62H236V150H205V112A22,30 0 0 0 161,112V150Z','#d9b27a','#7a5a34',3)+box(124,50,118,14,'#c99b60')+n(4,i=>box(132+i*30,38,10,14,'#c99b60',5))+box(0,140,400,20,'#1f7a8c');
+ if(k=='bengaluru')s=n(9,i=>o(10+i*48,122,26+i%3*6,['#2f7a38','#3f9a48','#b98ad6'][i%3]))+box(110,88,180,62,'#e8e1d0')+n(9,i=>box(118+i*20,98,9,46,'#9a907a'))+box(100,78,200,14,'#cfc6b0')+p('M165,78Q170,30 200,28Q230,30 235,78Z','#d8d0ba','#8a8068',3)+box(197,8,6,22,'#8a8068')+box(30,132,52,22,'#2fa04a',8)+box(36,122,34,16,'#ffd400',8)+o(42,154,7,'#222')+o(72,154,7,'#222')+box(0,156,400,4,'#444');
+ if(k=='chennai')s=o(70,44,26,'#ffd447')+n(6,i=>box(150+i*9,130-i*20,104-i*18,20,['#e2703a','#d95d7a','#3aa8a0','#e8b73e','#7a6ad0','#e2703a'][i])+n(5-i,j=>o(166+i*9+j*16,140-i*20,5,'#fff3d0')))+p('M182,12Q202,-6 222,12Z','#e8b73e')+p('M320,140L330,40H356L366,140Z','#fff')+n(3,i=>box(327-i*2,62+i*28,32+i*4,12,'#e53935'))+box(328,26,30,16,'#333')+p('M40,146Q36,100 56,72','none','#7a4a22',8)+p('M56,72q-36,-14 -46,14q22,-14 46,-14q-8,-34 -36,-28q28,4 36,28q22,-28 46,-12q-30,-4 -46,12q34,-4 40,24q-18,-22 -40,-24Z','#2e8b3d')+p('M0,146q25,-12 50,0t50,0t50,0t50,0t50,0t50,0t50,0t50,0V160H0Z','#1c7ca8');
+ if(k=='delhi')s=box(0,108,130,42,'#a8402f')+n(7,i=>box(i*19,96,12,14,'#a8402f'))+n(3,i=>p(`M${14+i*40},150v-20a11,13 0 0 1 22,0v20Z`,'#5e1f16'))+p('M150,150V40H250V150H222V98A22,28 0 0 0 178,98V150Z','#e3c08c','#8a6a3a',3)+box(142,28,116,14,'#d0a86c')+box(172,14,56,16,'#d0a86c')+p('M316,150L330,10H348L362,150Z','#b5553c')+n(5,i=>box(324-i*3,32+i*24,30+i*6,6,'#f0d2a8'))+box(0,150,400,10,'#4c8440');
+ if(k=='jungle')s=p('M0,160L90,60L150,120L230,30L320,130L360,90L400,160Z','#2e6b4a')+p('M205,58L230,30L254,57L240,52L230,62L218,50Z','#fff')+n(11,i=>box(17+i*37,128,7,26,'#6b4226')+o(20+i*37,122,16+i%3*4,['#2e8b3d','#57b04a'][i%2]));
+ return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160">${s}</svg>`)}")`}
+const SKYBG={jungle:['#0f4a3a','#1b6b4a'],mumbai:['#141c3c','#3b4f86'],bengaluru:['#16402a','#6aa9c4'],chennai:['#0f5c86','#f0a96a'],delhi:['#4a2f55','#d98c6a']};
+function dress(k){const[a,b]=SKYBG[k],st=document.body.style;st.background=`linear-gradient(${a},${b})`;st.setProperty('--sky',skyline(k));document.documentElement.style.background=a;document.querySelector('meta[name=theme-color]').content=a}
+
+dress('jungle');
 let ac,mute=false;
 function tone(f,to,d=.2,type='triangle',at=0,vol=.12){if(mute||hush)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
 const S={dice:()=>{for(let i=0;i<11;i++)tone(150+Math.random()*500,80,.04,'square',i*.075)},hop:()=>tone(300,520,.09),z:()=>tone(300,1400,.8,'sawtooth'),m:()=>tone(150,900,.3,'sine'),e:()=>[0,.18].forEach(a=>tone(1800,900,.16,'sawtooth',a)),t:()=>[262,330,392].forEach((f,i)=>tone(f,f,.2,'sine',i*.2)),c:()=>tone(140,60,.6,'sawtooth'),q:()=>[0,.15,.3,.45].forEach(a=>tone(120,240,.12,'sine',a)),r:()=>[0,.1,.2,.3,.4].forEach(a=>tone(90,40,.2,'square',a)),b:()=>[0,.12].forEach(a=>tone(600,60,.2,'square',a)),n:()=>tone(400,1500,.7,'sine'),power:()=>[523,659,988].forEach((f,i)=>tone(f,f,.15,'square',i*.08)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.25,'square',i*.16))};
@@ -234,7 +267,6 @@ m:()=>{tone(110,620,.18,'sine',0,.3);tone(620,200,.5,'triangle',.18,.2)},e:()=>a
 scratch:()=>at([[1200,100],[100,900],[900,60]],'sawtooth',.11,.1,.14),sneak:()=>at([[330,320],[370,360],[330,320],[247,240]],'triangle',.09,.22,.2)};
 S.scratch=U.scratch;S.sneak=U.sneak;
 Object.keys(U).filter(k=>k!='scratch'&&k!='sneak').forEach(k=>{const base=S[k];S[k]=()=>{hush=true;base();hush=false;U[k]()}});
-function xy(n){const i=n-1,r=Math.floor(i/10),c=r%2?9-i%10:i%10;return[50+c*100,950-r*100+Math.sin(c*1.4+r)*14]}
 let room,R,me,mode,fx=[0,''],tn=0,seen={},text='';
 let P=[],cur=0,busy=false,over=false,game=0;
 const PIPS=['4','0 8','0 4 8','0 2 6 8','0 2 4 6 8','0 2 3 5 6 8'];
@@ -261,7 +293,6 @@ const NS='http://www.w3.org/2000/svg';
 const mk=(parent,html)=>{const n=document.createElementNS(NS,'g');n.innerHTML=html;parent.append(n);return n};
 const run=(n,frames,ms,delay=0,easing='ease-in-out')=>n.animate(frames,{duration:ms,delay,easing,fill:'both'});
 const T2=(x,y,extra='')=>({transform:`translate(${x}px,${y}px) ${extra}`});
-const range=n=>Array.from({length:n},(_,i)=>i);
 // animal is only visible above ground level, so it can sink and climb out
 function buried(g,el,y){const id='clip'+Math.random().toString(36).slice(2),w=mk(g,`<clipPath id="${id}"><rect x="-500" y="-500" width="2000" height="${y+522}"/></clipPath>`);w.setAttribute('clip-path',`url(#${id})`);w.append(el);return w}
 function pit(g,[x,y],ms){const p=mk(g,`<ellipse rx="125" ry="62" fill="#c9a45c" stroke="#8a6a2f" stroke-width="8"/>`+range(3).map(i=>`<ellipse rx="${95-i*28}" ry="${46-i*14}" fill="none" stroke="#8a6a2f" stroke-width="6" stroke-dasharray="${60-i*14} 26"><animate attributeName="stroke-dashoffset" from="0" to="${(60-i*14+26)*(i%2?-1:1)}" dur=".7s" repeatCount="indefinite"/></ellipse>`).join(''));run(p,[T2(x,y+18,'scale(0)'),{...T2(x,y+18,'scale(1)'),offset:.15},{...T2(x,y+18,'scale(1)'),offset:.9},T2(x,y+18,'scale(0)')],ms)}
@@ -345,15 +376,15 @@ function push(){if(mode=='friends'&&R&&P.length)R.presence({s:{P,cur,tn,over,bus
 const DECO=[['🌿','🌺','🌴','🦋'],['💧','🪷','🐟','🌊'],['🏛️','🗿','🏺','🌿'],['💎','🔮','🦇','✨'],['⛰️','🚩','☁️','🌲']];
 const SHADE=[['#7ed957','#2e8b3d'],['#6fd8ff','#1976b8'],['#f2c57c','#a8652f'],['#b388ff','#4a2a8a'],['#ffab91','#c2452f']];
 function draw(){let s='<defs>'+SHADE.map((c,z)=>`<linearGradient id="g${z}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')+'</defs>';
-const SH=M[map].shade||SHADE,DC=M[map].deco||DECO;s=s.replace(/<defs>.*<\/defs>/,'<defs>'+SH.map((c,z)=>`<linearGradient id="g${z}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')+'</defs>');for(let z=0;z<5;z++){s+=`<rect y="${800-z*200}" width="1000" height="200" fill="url(#g${z})"/>`;
-for(let i=0;i<18;i++)s+=`<text x="${(i%9)*112+45+(i>8?40:0)}" y="${800-z*200+(i>8?112:12)+(i%3)*5}" text-anchor="middle" font-size="30" opacity=".85">${DC[z][(i*3+z)%4]}</text>`}
-if(map!='jungle')s+=scenery()+shore();
+if(map=='jungle'){for(let z=0;z<5;z++){s+=`<rect y="${800-z*200}" width="1000" height="200" fill="url(#g${z})"/>`;
+for(let i=0;i<18;i++)s+=`<text x="${(i%9)*112+45+(i>8?40:0)}" y="${800-z*200+(i>8?112:12)+(i%3)*5}" text-anchor="middle" font-size="30" opacity=".85">${DECO[z][(i*3+z)%4]}</text>`}}else s+=backdrop();
 let path='';for(let n=1;n<=100;n++)path+=(n>1?'L':'M')+xy(n);
-for(const[c,w]of[['#5a3418',58],['#d9a866',44]])s+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+for(const[c,w,dash]of ROAD[map])s+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${dash?'butt':'round'}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+if(map=='chennai')for(const row of[1,4,7])s+=`<path d="M${range(10).map(i=>xy(row*10+1+i)).join('L')}" fill="none" stroke="#1288d8" stroke-width="84" stroke-linecap="round" opacity=".6"/>`;
 for(let n=1;n<=100;n++){const[x,y]=xy(n),k=E[n]?.[1]||(TOR.includes(n)?'n':''),icon=n==100?'🏆':k=='n'?WILD[0][0]:k?T[k][0]:special(n)?(AUTO.includes(n)?'🛺':'🚦'):'';
 const fill=n==100?'#ffc93c':!k&&icon?'#fff3d0':!k?'#fff3d0':k=='n'?'#8e5bd9':'zmet'.includes(k)?'#2fbf4a':'#e53935';
-if(k)s+=`<circle cx="${x}" cy="${y}" r="33" fill="#fff3d0" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev">`;
-s+=`<circle cx="${x}" cy="${y+4}" r="${icon?40:33}" fill="#0004"/><circle cx="${x}" cy="${y}" r="${icon?40:33}" fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"/>`;
+if(k)s+=tile(x,y,33,'fill="#fff3d0" stroke="#fff" stroke-width="2"')+`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev">`;
+s+=tile(x,y+5,icon?40:33,'fill="#0004"')+tile(x,y,icon?40:33,`fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"`);
 s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`;if(k)s+='</g>'}
 s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${ART(p.a)}</g>`).join('')+overlay();$('board').innerHTML=s}
 function update(){P.forEach((p,i)=>{const[x,y]=p.pos?xy(p.pos):[20,985];$('t'+i).style.transform=`translate(${x+(i%4)*14-21}px,${y+([-8,18,-34][Math.floor(i/4)])}px)`});
@@ -419,24 +450,24 @@ $('back').onclick=()=>location.reload();
 const myId=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
 let searching=false;
 const playing=()=>P.length&&!over?1:0;
-async function ping(){try{const r=await(await fetch(`/ping?id=${myId}&playing=${playing()}`)).json();$('counts').textContent=`🟢 ${r.online} online · ${r.playing} playing now`}catch{$('counts').textContent=''}}
+async function ping(){try{const r=await(await fetch(`/ping?id=${myId}&playing=${playing()}`)).json();$('counts').textContent=`🟢 ${r.online} online · ${r.playing} playing now`;[...$('mapsel').options].forEach(o=>{const n=r.waiting?.[o.value]||0;o.dataset.base=o.dataset.base||o.textContent;o.textContent=o.dataset.base+(n?` (${n} waiting)`:'')})}catch{$('counts').textContent=''}}
 ping();setInterval(ping,10000);
 async function online(){mode='online';tone(1,2,.01);searching=true;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=true;$('cl').hidden=true;
-const go=$('go');go.hidden=true;go.textContent='Play with AI';go.onclick=()=>{searching=false;mode='ai';$('n').value=4;start()};
-$('lobby').textContent='Looking for players…';const began=Date.now();
-while(searching){let r;try{r=await(await fetch(`/match?id=${myId}`)).json()}catch{$('lobby').textContent='Cannot reach the server. Retrying…';await wait(3000);continue}
+const go=$('go');go.hidden=true;go.textContent='Play with AI';go.onclick=()=>{searching=false;mode='ai';$('n').value=4;if(choice=='auto')setMap(anyMap());start()};
+$('lobby').textContent=`Looking for players on ${choice=='auto'?'any map':M[choice].name}…`;const began=Date.now();
+while(searching){let r;try{r=await(await fetch(`/match?id=${myId}&map=${choice}`)).json()}catch{$('lobby').textContent='Cannot reach the server. Retrying…';await wait(3000);continue}
 if(!searching)return;
 if(r.room){searching=false;return joinMatch(r)}
-$('lobby').textContent=r.startsIn!=null?`${r.waiting} players in the lobby (up to ${r.need}). Starting in ${r.startsIn}s`:Date.now()-began<60000?`Waiting for another player to join… (${Math.floor((Date.now()-began)/1000)}s)`:'No one has joined yet. Keep waiting, or play with AI.';
+$('lobby').textContent=r.startsIn!=null?`${r.waiting} players in the ${r.map=='auto'?'':(M[r.map]?.name||'')+' '}lobby (up to ${r.need}). Starting in ${r.startsIn}s`:Date.now()-began<60000?`Waiting for another player to join… (${Math.floor((Date.now()-began)/1000)}s)`:'No one has joined yet. Keep waiting, or play with AI.';
 go.hidden=!(r.waiting<2&&Date.now()-began>=60000);
 await wait(1500)}}
-async function joinMatch(r){$('go').hidden=true;$('lobby').textContent=`${r.players} players matched. Starting…`;
+async function joinMatch(r){$('go').hidden=true;setMap(r.map);$('mapline').textContent=`Map: ${M[map].name}`;$('lobby').textContent=`${r.players} players matched on ${M[map].name}. Starting…`;
 try{await enter(r.room)}catch{$('lobby').textContent='Could not join the match. Go back and try again.';return}
 if(r.host){mode='friends';R.presence({host:true});$('n').value=r.players;for(let i=0;i<60&&guests().length<r.players-1;i++)await wait(150);start();ping();R.onPeers(()=>P.length&&hostHear())}
 else{mode='join';R.presence({join:true});R.onPeers(follow)}}
 // remove the offline helper that the earlier install feature added
 navigator.serviceWorker?.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
-async function pick(m){$('mapline').textContent=m=='join'?'':`Map: ${M[map].name}`;if(m=='online')return online();mode=m;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=m=='join';$('cl').hidden=m!='join';$('go').textContent=m=='join'?'Join party':'Start the race';
+async function pick(m){if(m=='friends'&&choice=='auto')setMap(anyMap());$('mapline').textContent=m=='join'?'':`Map: ${m=='online'&&choice=='auto'?'Auto':M[map].name}`;if(m=='online')return online();mode=m;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=m=='join';$('cl').hidden=m!='join';$('go').textContent=m=='join'?'Join party':'Start the race';
 if(m=='ai')return;
 if(!room){$('lobby').textContent='Online play is not available here. Check your connection and try again.';$('go').disabled=true;return}
 if(m=='friends'){const c=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
