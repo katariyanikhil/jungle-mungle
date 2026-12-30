@@ -3,7 +3,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),{randomUUID}=re
 const page=path.join(__dirname,'index.html'),rooms=new Map(),PORT=process.env.PORT||3000;
 const share=room=>{const data=JSON.stringify({peers:[...room.values()].map(c=>({peer:c.id,presence:c.presence}))});room.forEach(c=>c.res.write(`data: ${data}\n\n`));};
 const files={'/icon-192.png':'image/png','/icon-512.png':'image/png'};
-// Online play: who is on the site, and a lobby of up to 10 players for each map (plus Auto).
+// Online play: who is on the site, and a lobby of up to 4 players for each map (plus Auto).
 const MAPS=['jungle','mumbai','bengaluru','chennai','delhi','newyork','london','tokyo','paris','dubai'];
 const online=new Map(),queues=new Map(),matched=new Map(),WAIT=30000;
 const sweep=(map,age)=>map.forEach((v,k)=>Date.now()-v.seen>age&&map.delete(k));
@@ -40,7 +40,7 @@ http.createServer((req,res)=>{
     const waiting={};queues.forEach((q,k)=>{sweep(q.people,6000);if(q.people.size<2)q.readyAt=0;waiting[k]=q.people.size});
     return json(res,{waiting,online:online.size,playing:[...online.values()].filter(v=>v.playing).length});
   }
-  if(url.pathname==='/match'){if(!known){res.writeHead(400);return res.end();}const map=url.searchParams.get('map')||'auto';return json(res,match(id,10,MAPS.includes(map)||map==='auto'?map:'auto'));}
+  if(url.pathname==='/match'){if(!known){res.writeHead(400);return res.end();}const map=url.searchParams.get('map')||'auto';return json(res,match(id,4,MAPS.includes(map)||map==='auto'?map:'auto'));}
   if(Object.hasOwn(files,url.pathname)){
     res.writeHead(200,{'Content-Type':files[url.pathname],'Cache-Control':'no-cache'});
     return fs.createReadStream(path.join(__dirname,url.pathname.slice(1))).pipe(res);

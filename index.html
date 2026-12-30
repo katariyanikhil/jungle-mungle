@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jungle Mungle</title>
 <meta name="theme-color" content="#0f4a3a"><link rel="icon" href="/icon-192.png">
-<meta name="claude:search" content="A colorful jungle board game for 2 to 10 players on one screen, with computer opponents. Roll the dice, ride ziplines, dodge quicksand and race to space 100. A Snakes and Ladders style party game.">
+<meta name="claude:search" content="A colorful jungle board game for 2 to 4 players on one screen, with computer opponents. Roll the dice, ride ziplines, dodge quicksand and race to space 100. A Snakes and Ladders style party game.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -556,7 +556,7 @@ if(map=='bengaluru'&&SIGNAL.includes(p.pos)&&red()){p.skip=1;say(`🔴 Red light
 if(traps.some(x=>x[4])){traps=traps.filter(x=>!x[4]);update()}arrive(p);next()}
 async function ai(){const g=game;await wait(900);if(over||g!=game)return;const p=P[cur];if(!p.cd&&target(p))await useAbility();if(!over&&P[cur]===p)turn()}
 function show(h){$('dbody').innerHTML=h;$('dlg').showModal()}
-for(let i=2;i<=10;i++)$('n').add(new Option(i,i));
+for(let i=2;i<=4;i++)$('n').add(new Option(i,i));
 window.claude?.use('room').then(r=>room=r);
 document.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>pick(el.dataset.m));
 $('back').onclick=()=>location.reload();
@@ -624,7 +624,7 @@ let last=0,asked=false,lost;
 function follow(){if(mode!='join')return;const h=R.peers().find(p=>!p.sameTab&&p.presence.host),st=h?.presence.s;
 if(!h){clearTimeout(lost);lost=setTimeout(()=>{if(mode!='join'||R.peers().some(p=>p.presence.host))return;if(P.length)takeover(hostId);else{$('lobby').textContent='The host left. Go back to start again.'}},2000);return}
 hostId=h.peer;
-if(!st||!Array.isArray(st.P)){const l=h.presence.lobby;if(Array.isArray(l?.list)){const n=num(l.n,2,10),list=l.list.slice(0,n);refresh=follow;if(l.map&&l.map!==map)setMap(String(l.map));$('mapline').textContent=`Map: ${M[map].name}`;roster(list,n);$('go').hidden=true;$('lobby').textContent=list.some(x=>x.peer===me)?'Waiting for the host to start.':'This party is full.'}return}
+if(!st||!Array.isArray(st.P)){const l=h.presence.lobby;if(Array.isArray(l?.list)){const n=num(l.n,2,4),list=l.list.slice(0,n);refresh=follow;if(l.map&&l.map!==map)setMap(String(l.map));$('mapline').textContent=`Map: ${M[map].name}`;roster(list,n);$('go').hidden=true;$('lobby').textContent=list.some(x=>x.peer===me)?'Waiting for the host to start.':'This party is full.'}return}
 const first=!P.length;if(st.map&&st.map!==map){setMap(String(st.map));if(!first)draw()}ask=st.ask==null?null:num(st.ask,0,1e6);P=st.P.slice(0,10).map(p=>({a:num(p.a,0,9),pos:num(p.pos,0,100),cd:num(p.cd,0,9),ai:!!p.ai,skip:p.skip?1:0,peer:p.peer,rank:num(p.rank,0,99),gone:p.gone?1:0,name:String(p.name||'').slice(0,16)}));
 if(!first&&st.gm!==gm){gm=st.gm;told=false;$('dlg').close();draw();reveal()}
 if(first){gm=st.gm;if(!P.some(p=>p.peer===me)){P=[];$('lobby').textContent='That race already started or is full.';return}board();reveal()}
