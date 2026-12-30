@@ -61,25 +61,29 @@ dialog{width:min(900px,94vw);max-width:none}
 .thrown{width:64px;height:64px;perspective:500px;filter:drop-shadow(0 14px 8px #0008)}.thrown svg{width:100%;height:100%}
 #board{transform:perspective(1500px) rotateX(16deg) scale(.98);transform-origin:50% 60%;filter:drop-shadow(0 22px 14px #0009);overflow:visible}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:16px auto}
-#sky{margin-right:auto;background:#000a;border-radius:18px;padding:6px 12px;font-weight:800;font-size:.9rem;white-space:nowrap}
+#sky{margin-right:auto;background:#000a;border-radius:18px;padding:6px 12px;font-weight:800;font-size:.82rem;line-height:1.2}
 .modes button:last-child{grid-column:1/-1}
-.mapline{font-size:1.25rem;margin:16px 0 4px}#mapsel{font:inherit;border-radius:12px;padding:8px 14px;background:#fff3d0;color:#3b1f0b;border:3px solid #ffc93c;min-width:12em}
+.mapcard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;text-align:left;color:#fff;overflow:hidden;min-height:112px;padding:10px 12px;border:3px solid #ffffff55;border-radius:18px;background-repeat:no-repeat;background-size:100% 100%,auto 68%,cover;background-position:center,right 0 top 4px,center;text-shadow:0 1px 4px #000;box-shadow:0 6px 16px #0006;transition:transform .15s,border-color .15s}
+.mapcard:hover{transform:translateY(-3px)}.mapcard b{font-size:1.3rem;font-weight:400}.mapcard small{font:800 .72rem Nunito,sans-serif}
+.mapcard[aria-pressed=true]{border-color:#ffc93c;box-shadow:0 0 0 3px #ffc93c,0 6px 16px #0006}
+.mapcard em{position:absolute;top:8px;left:8px;background:#ffe600;color:#3b1f0b;border-radius:12px;padding:2px 8px;font:800 .72rem Nunito,sans-serif;text-shadow:none}
+#mapbtn{display:flex;width:100%;max-width:440px;min-height:150px;margin:16px auto 4px;border-color:#ffc93c}
+#mapbtn i{position:absolute;left:10px;top:10px;background:#000a;border-radius:14px;padding:4px 10px;font:800 .78rem Nunito,sans-serif;text-shadow:none}
+dialog#maps{background:#10231f;color:#fff8e1;border-color:#ffc93c;text-align:center;width:min(760px,96vw);padding:14px}
+#tabs{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}#tabs button{display:inline-block;margin:0;font-size:1rem;padding:6px 18px;background:#ffffff22;color:#fff;box-shadow:none}#tabs button[aria-pressed=true]{background:#ffc93c;color:#3b1f0b}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:4px}#grid .mapcard{margin:0;width:100%}#grid .auto{grid-column:1/-1;min-height:80px}
 #game{background:var(--sky) center 58px/min(100%,520px) no-repeat,var(--sky) center calc(100% - 92px)/min(100%,520px) no-repeat}
 @media(orientation:landscape) and (min-width:900px){#game{background:var(--sky) left 12px bottom 40px/min(22vw,360px) no-repeat,var(--sky) right 12px bottom 40px/min(22vw,360px) no-repeat}}
 #game.urgent{background:#8e1c1c}
-#maps small.wait{color:#ffe600;font-weight:800}
-#maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:760px;margin:8px auto}
-#maps button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;text-shadow:0 1px 3px #000a;border:4px solid transparent}
-#maps button span{font-size:1.8rem}#maps small{font:600 .72rem Nunito,sans-serif}#maps button[aria-pressed=true]{border-color:#ffc93c}
-.ev.hid{visibility:hidden}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
+.ev.hid{visibility:hidden}.rain{opacity:0;transition:opacity .8s}#board.wet .rain{opacity:.55}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
-<div id="menu"><p class="mapline"><label>Map <select id="mapsel"></select></label></p><p id="maptag" class="note"></p><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
+<div id="menu"><button id="mapbtn" aria-haspopup="dialog"></button><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
 <div id="setup" hidden><p id="mapline" class="note"></p><p id="pl"><label>Total players <select id="n"></select></label></p><p id="cl" hidden><label>Party code <input id="code" maxlength="5" autocomplete="off" style="font:inherit;padding:6px;width:8em;text-transform:uppercase"></label></p><p id="codeline" hidden style="font-size:1.5rem">Party code: <b id="pc"></b> <button id="copy" aria-label="Copy party code" title="Copy party code" style="padding:8px 10px;line-height:0;margin-left:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" style="flex:none;width:22px;vertical-align:middle"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></p><div id="roster"></div><p id="lobby" aria-live="polite"></p><p><button id="go"></button> <button id="back">Back</button></p></div><div id="rules"></div></div>
 <div id="game"><svg id="board" viewBox="0 0 1000 1000"></svg>
 <div id="top"><button id="exit" aria-label="Exit game">Exit</button><div id="sky" hidden></div><div id="who"></div><button id="snd" aria-label="Sound">🔊</button><button id="info" aria-label="Game guide">ⓘ</button></div>
 <div id="bar"><button id="roll" aria-label="Roll dice"></button><button id="abil">Use ability</button><button id="again" onclick="rematch()" hidden>🔁 Rematch</button><div id="status"><span id="time"></span></div></div></div>
-<div id="count" aria-live="assertive"></div><div id="toast" role="status"></div><div id="storm" aria-hidden="true">🌪</div><dialog id="dlg"><div id="dbody"></div><p><button id="close">Close</button></p></dialog>
+<div id="count" aria-live="assertive"></div><div id="toast" role="status"></div><div id="storm" aria-hidden="true">🌪</div><dialog id="maps" aria-label="Choose your map"><h2>Choose your map</h2><div id="tabs"></div><div id="grid"></div></dialog><dialog id="dlg"><div id="dbody"></div><p><button id="close">Close</button></p></dialog>
 <script>
 // Party connection for the website: same interface the game already uses.
 window.claude={use:async()=>({join:code=>new Promise((done,fail)=>{
@@ -141,7 +145,7 @@ mumbai:{name:'Mumbai',icon:'🌧️',tag:'Monsoon: everyone slides back',bg:['#2
  shade:[['#e8c58a','#a8804a'],['#8d97a8','#525c70'],['#4fa8c9','#1d5f86'],['#d8806a','#8c463c'],['#5a6aa0','#242c52']],
  deco:[['🌴','⛵','🕊️','☂️'],['🏢','🛺','🏬','☂️'],['🌊','⛵','🌴','🐟'],['🥭','🌶️','🧺','🏮'],['🌉','🏙️','✨','🚤']],
  ev:{z:['🚆','Local train','Ride the fast train forward'],m:['🚌','BEST bus','Bounce forward on the double-decker'],e:['🚁','Rescue chopper','Get flown forward'],t:['⛴️','Harbour ferry','Sail forward'],c:['🌊','Flooded street','Get washed backward'],q:['🕳️','Open drain','Slip down and back'],r:['🚗','Traffic jam','Get pushed back'],b:['🚧','Dug-up road','Fall back']},
- wild:['🌀','Cyclone'],twist:['🌧️','Monsoon','Every 8 turns the rain slides everyone back 2 spaces.']},
+ wild:['🌀','Cyclone'],twist:['🌧️','Monsoon','It rains for 4 turns out of every 12. When the rain starts, everyone slides back 2 spaces.']},
 bengaluru:{name:'Bengaluru',icon:'🚦',tag:'Signals: red lights hold you',bg:['#2f6b45','#7fb069'],
  zones:['Cubbon Park','MG Road','Silk Board','Indiranagar','Nandi Hills'],
  shade:[['#8fd66a','#3d8b3d'],['#b9a7d9','#6d5a94'],['#e0a868','#99602f'],['#7fc7b8','#35786b'],['#a9c4e8','#4f6d9e']],
@@ -153,13 +157,28 @@ chennai:{name:'Chennai',icon:'🌊',tag:'Tide: the shore rows flood',bg:['#1c7ca
  shade:[['#ffe0a3','#d9a44e'],['#f29b6b','#b5533a'],['#d98ab0','#8c4570'],['#72d0d8','#23808e'],['#7aa8e0','#2d5590']],
  deco:[['🌴','🐚','⛵','🦀'],['🛕','🪔','🌺','🔔'],['👜','🌼','🏬','🥥'],['🌴','🐠','🌊','🚲'],['🗼','☁️','🕊️','⛵']],
  ev:{z:['🚆','MRTS train','Ride forward'],m:['🛵','Scooter shortcut','Zip forward'],e:['🪁','Giant kite','Fly forward'],t:['🛶','Fishing boat','Sail forward'],c:['🌊','Big wave','Get washed backward'],q:['🏖️','Hot sand','Hop backward'],r:['🥥','Falling coconuts','Get knocked back'],b:['🚧','Broken pier','Fall back']},
- wild:['🌀','Cyclone'],twist:['🌊','High tide','Every 8 turns the tide pushes anyone on a blue shore row back 4 spaces.']},
+ wild:['🌀','Cyclone'],twist:['🌊','High tide','The tide is high for 4 turns out of every 12. When it comes in, anyone on a blue shore row is pushed back 4 spaces.']},
 delhi:{name:'Delhi',icon:'🌫️',tag:'Fog: you only see 2 spaces around you',bg:['#7a5c8e','#d98c6a'],
  zones:['Chandni Chowk','Red Fort','Lodhi Gardens','Connaught Place','India Gate'],
  shade:[['#f0b56a','#b06a30'],['#e07862','#96362c'],['#9ccf7a','#4c8440'],['#e8dcc0','#a8987a'],['#b79ad6','#63488c']],
  deco:[['🏮','🧵','🌶️','🚲'],['🏰','🕌','🕊️','🚩'],['🌳','🌷','🦚','🌿'],['🏛️','🛍️','☕','🏬'],['🌅','🕊️','🌳','✨']],
  ev:{z:['🚇','Delhi Metro','Ride forward'],m:['🚲','Cycle rickshaw','Pedal forward'],e:['🪁','Rooftop kite','Fly forward'],t:['🐘','Elephant ride','Stride forward'],c:['⛲','Flooded gali','Get washed backward'],q:['🕳️','Open manhole','Drop back'],r:['🐄','Cow on the road','Get sent back'],b:['🚧','Road work','Fall back']},
- wild:['🌪','Dust storm'],twist:['🌫️','Fog','For 6 turns out of every 12, you only see 2 spaces ahead and behind you. Boosts, traps and rivals further away are hidden but still there, and your ability only reaches what you can see.']}};
+ wild:['🌪','Dust storm'],twist:['🌫️','Fog','For 6 turns out of every 12, you only see 2 spaces ahead and behind you. Boosts, traps and rivals further away are hidden but still there, and your ability only reaches what you can see.']},
+newyork:{name:'New York',zones:['Battery Park','Wall Street','Times Square','Central Park','Empire State'],icon:'🗽',tag:'Rush hour: rolls are halved',bg:['#2b2f4a','#e08a3c'],ride:['🚕','Yellow cab'],
+ ev:{z:['🚇','Subway','Ride forward'],m:['🚲','City bike','Pedal forward'],e:['🚁','Helicopter tour','Fly forward'],t:['⛴️','Island ferry','Sail forward'],c:['🚒','Burst hydrant','Get washed backward'],q:['🕳️','Open manhole','Drop back'],r:['🚗','Gridlock','Get pushed back'],b:['🚧','Street works','Fall back']},
+ wild:['🌪','Tornado'],twist:['🚕','Rush hour','For 4 of every 12 turns, you move only half your roll, rounded up.']},
+london:{name:'London',zones:['Camden','Soho','Westminster','South Bank','Tower Bridge'],icon:'💂',tag:'Mind the gap: a 1 slips you back',bg:['#46506b','#b5303a'],ride:['🚖','Black cab'],
+ ev:{z:['🚇','The Tube','Ride forward'],m:['🚌','Double-decker','Bounce forward'],e:['🎈','Balloon lift','Float forward'],t:['🚤','Thames boat','Cruise forward'],c:['☔','Giant puddle','Get washed backward'],q:['🕳️','Cellar hatch','Drop back'],r:['🐌','Tube delay','Get pushed back'],b:['🌉','Bridge lifting','Fall back']},
+ wild:['🌬️','Gale'],twist:['⚠️','Mind the gap','Roll a 1 and you slip back 3 spaces instead of moving forward.']},
+tokyo:{name:'Tokyo',zones:['Asakusa','Akihabara','Shibuya','Shinjuku','Tokyo Tower'],icon:'🗼',tag:'Earthquake: players swap places',bg:['#3a2c66','#f08fb0'],ride:['🚕','Night taxi'],
+ ev:{z:['🚄','Bullet train','Race forward'],m:['🕹️','Arcade spring','Bounce forward'],e:['🚁','Drone ride','Fly forward'],t:['🚝','Monorail','Glide forward'],c:['♨️','Overflowing bath','Get washed backward'],q:['🕳️','Open drain','Drop back'],r:['🥤','Vending machine jam','Get knocked back'],b:['🚧','Closed crossing','Fall back']},
+ wild:['🌪','Typhoon'],twist:['🌏','Earthquake','Every 10 turns, the players still racing are shuffled onto each other\'s spaces.']},
+paris:{name:'Paris',zones:['Montmartre','Louvre','Latin Quarter','Champs-Élysées','Eiffel Tower'],icon:'🥐',tag:'Strike: boosts close for a while',bg:['#5b7fb0','#f2c6c2'],ride:['🛺','Pedal cab'],
+ ev:{z:['🚇','Métro','Ride forward'],m:['🚲','Street bike','Pedal forward'],e:['🎈','Hot-air balloon','Float forward'],t:['⛴️','River cruise','Sail forward'],c:['🌊','River flood','Get washed backward'],q:['☕','Long café stop','Slide back'],r:['🎭','Mime roadblock','Get pushed back'],b:['🚧','Cobblestone works','Fall back']},
+ wild:['🌪','Tornado'],twist:['✊','Strike','For 5 of every 15 turns, boosts are closed.']},
+dubai:{name:'Dubai',zones:['Old Souk','Dubai Creek','The Marina','Palm Jumeirah','Burj Khalifa'],icon:'🐪',tag:'Sandstorm: the leader is blown back',bg:['#1f6f8b','#e0a04a'],ride:['🐪','Camel ride'],
+ ev:{z:['🚝','Sky tram','Ride forward'],m:['🏎️','Supercar','Zoom forward'],e:['🪂','Skydive glide','Glide forward'],t:['🛥️','Marina yacht','Cruise forward'],c:['⛲','Fountain blast','Get washed backward'],q:['⏳','Quicksand','Sink backward'],r:['🚗','Traffic jam','Get pushed back'],b:['🚧','Tower works','Fall back']},
+ wild:['🌀','Dust devil'],twist:['🏜️','Sandstorm','Every 9 turns, whoever is in the lead is blown back 8 spaces.']}};
 const AUTO=[11,39,70],SIGNAL=[12,34,56,76,91];
 let map='jungle';
 const JT=JSON.parse(JSON.stringify(T)),JB={...BOOST},JR={...TRAP},JW=[...WILD[0]];
@@ -169,31 +188,50 @@ function setMap(k){if(!Object.hasOwn(M,k))k='jungle';map=k;const c=M[k];setBoard
  WILD[0]=c.wild?[c.wild[0],c.wild[1],JW[2]]:JW;
   $('rules').innerHTML=guide()}
 const ability$=i=>{const s=A[i][2];return map=='jungle'?s:s.replace(/rockslides and tornadoes/,`${T.r[1].toLowerCase()} and ${WILD[0][1].toLowerCase()}`).replace(/quicksand and collapsing bridges/,`${T.q[1].toLowerCase()} and ${T.b[1].toLowerCase()}`).replace(/crocodile river/,T.c[1].toLowerCase()).replace(/rockslide/g,T.r[1].toLowerCase()).replace(/collapsing bridge|bridge/g,T.b[1].toLowerCase())};
-const extras=()=>map=='jungle'?'':`<h2>${M[map].name} special</h2><p class="note">Route: ${M[map].zones.join(' → ')}</p><div class="cards">${row(M[map].twist[0],M[map].twist[1],M[map].twist[2],'#1e88e5')}${row('🛺','Auto-rickshaw','Take a gamble and end up anywhere from 6 back to 10 ahead, or walk and stay put','#ffc93c')}</div>`;
+const ride=()=>M[map].ride||['🛺','Auto-rickshaw'];
+const rush=()=>map=='newyork'&&Math.floor(tn/4)%3==2,strike=()=>map=='paris'&&Math.floor(tn/5)%3==2;
+const extras=()=>map=='jungle'?'':`<h2>${M[map].name} special</h2><p class="note">Route: ${M[map].zones.join(' → ')}</p><div class="cards">${row(M[map].twist[0],M[map].twist[1],M[map].twist[2],'#1e88e5')}${row(ride()[0],ride()[1],'Take a gamble and end up anywhere from 6 back to 10 ahead, or walk and stay put','#ffc93c')}</div>`;
+// Monsoon and high tide last 4 turns out of every 12.
+const wet=()=>(map=='mumbai'||map=='chennai')&&tn%12>=8;
 const fogged=()=>map=='delhi'&&Math.floor(tn/6)%2==1;
 // In fog a player sees only 2 spaces ahead and behind.
 const near=(a,b)=>Math.abs(a-b)<=2;
 const red=()=>Math.floor(tn/3)%2==1;
-function sky(){const el=$('sky');if(map=='jungle'||over){el.textContent='';el.hidden=true}else{el.hidden=false;const left=8-tn%8;
- el.textContent=map=='bengaluru'?(red()?'🔴 Red light':'🟢 Green light'):map=='delhi'?(fogged()?`🌫️ Fog for ${6-tn%6} more`:`☀️ Fog in ${6-tn%6}`):`${M[map].twist[0]} ${M[map].twist[1]} in ${left}`}
+const turns=n=>`${n} turn${n==1?'':'s'}`;
+function status(){const t=turns,m12=tn%12;
+ switch(map){
+  case'mumbai':return wet()?`🌧️ Monsoon: clears in ${t(12-m12)}`:`☀️ Monsoon in ${t(8-m12)}`;
+  case'chennai':return wet()?`🌊 High tide: ends in ${t(12-m12)}`:`🏖️ High tide in ${t(8-m12)}`;
+  case'bengaluru':return red()?`🔴 Red light: green in ${t(3-tn%3)}`:`🟢 Green light: red in ${t(3-tn%3)}`;
+  case'delhi':return fogged()?`🌫️ Fog: clears in ${t(6-tn%6)}`:`☀️ Fog in ${t(6-tn%6)}`;
+  case'newyork':return rush()?`🚕 Rush hour: ends in ${t(4-tn%4)}`:`🚕 Rush hour in ${t((8-m12+12)%12)}`;
+  case'paris':return strike()?`✊ Strike: ends in ${t(5-tn%5)}`:`✊ Strike in ${t((10-tn%15+15)%15)}`;
+  case'london':return'⚠️ Roll a 1: slip back 3';
+  case'tokyo':return tn&&tn%10==0?'🌏 Earthquake just hit':`🌏 Quake in ${t(10-tn%10)}`;
+  case'dubai':return tn&&tn%9==0?'🏜️ Sandstorm just hit':`🏜️ Sandstorm in ${t(9-tn%9)}`}
+ return''}
+function sky(){const el=$('sky');if(map=='jungle'||over){el.textContent='';el.hidden=true}else{el.hidden=false;el.textContent=status()}
+ $('board').classList.toggle('wet',wet());
  const fog=fogged(),v=you();$('board').classList.toggle('fog',fog);P.forEach((p,i)=>$('t'+i).classList.toggle('hid',fog&&!!v&&p!==v&&!near(p.pos,v.pos)));
  document.querySelectorAll('#board .ev').forEach(e=>e.classList.toggle('hid',fog&&!!v&&!near(+e.dataset.n,v.pos)))}
 // Monsoon and high tide hit every 8th turn.
-async function weather(){if(over||!tn||tn%8||(map!='mumbai'&&map!='chennai'))return;const g=gm;
- const hit=P.filter(p=>!p.rank&&p.pos>1&&(map=='mumbai'||Math.floor((p.pos-1)/10)%3==1));
- hit.forEach(p=>p.pos=Math.max(1,p.pos-(map=='mumbai'?2:4)));
- busy=true;say(map=='mumbai'?'🌧️ Monsoon!\nEveryone slides back 2 spaces':`🌊 High tide!\n${hit.length?hit.map(p=>nm(P.indexOf(p))).join(', ')+' pushed back 4':'Nobody was on the shore'}`,'c');update();await wait(2200);if(g==gm)busy=false}
+async function weather(){const every={mumbai:12,chennai:12,tokyo:10,dubai:9}[map],on=every==12?8:0;if(over||!tn||!every||tn%every!=on)return;const g=gm,racing=P.filter(p=>!p.rank),who=l=>l.map(p=>nm(P.indexOf(p))).join(', ');let msg;
+ if(map=='mumbai'){racing.filter(p=>p.pos>1).forEach(p=>p.pos=Math.max(1,p.pos-2));msg='🌧️ Monsoon!\nEveryone slides back 2 spaces'}
+ if(map=='chennai'){const hit=racing.filter(p=>p.pos>1&&Math.floor((p.pos-1)/10)%3==1);hit.forEach(p=>p.pos=Math.max(1,p.pos-4));msg=`🌊 High tide!\n${hit.length?who(hit)+' pushed back 4':'Nobody was on the shore'}`}
+ if(map=='tokyo'){const spots_=racing.map(p=>p.pos);spots_.push(spots_.shift());racing.forEach((p,i)=>p.pos=spots_[i]);msg='🌏 Earthquake!\nPlayers have been shuffled'}
+ if(map=='dubai'){const top=Math.max(...racing.map(p=>p.pos)),hit=racing.filter(p=>p.pos==top&&top>1);hit.forEach(p=>p.pos=Math.max(1,p.pos-8));msg=`🏜️ Sandstorm!\n${hit.length?who(hit)+' blown back 8':'Nobody was ahead'}`}
+ busy=true;say(msg,'c');update();await wait(2200);if(g==gm)busy=false}
 // Auto-rickshaw: the player on that space chooses, everyone else waits.
 let ask=null,answer=null,asking=null;
 function offer(){const p=P[cur];if(ask===tn&&p&&mine(p)){if(asking===tn)return;asking=tn;
-  show('<h2>🛺 Auto-rickshaw!</h2><p>Hop in and you could land anywhere from 6 back to 10 ahead. Walk and you stay here.</p><button data-r="1">Hop in</button><button data-r="0">Walk</button><p class="note">You have 10 seconds.</p>');
+  show(`<h2>${ride()[0]} ${ride()[1]}!</h2>`+'<p>Hop in and you could land anywhere from 6 back to 10 ahead. Walk and you stay here.</p><button data-r="1">Hop in</button><button data-r="0">Walk</button><p class="note">You have 10 seconds.</p>');
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('dlg').close();const v=+b.dataset.r;mode=='join'?send('ride',v):answer&&answer(v)})}
  else if(asking!==null&&ask!==asking){asking=null;if($('dbody').querySelector('[data-r]'))$('dlg').close()}}
 async function rickshaw(p){let v;if(p.ai)v=Math.random()<.5?1:0;else{ask=tn;v=await new Promise(done=>{const t=setTimeout(()=>done(0),11000);answer=x=>{clearTimeout(t);done(x)};update()});ask=null;answer=null;update()}
  if(!v||p.gone||over)return;let by=Math.floor(Math.random()*17)-6;if(!by)by=3;const from=p.pos,to=Math.max(1,Math.min(99,from+by));if(to==from)return;
- say(`🛺 ${nm(cur)} ${to<from?'got dropped back':'zoomed ahead'} to ${to}`,'z');fx=[fx[0]+1,'go',[cur,from,to,'a']];push();await travel(cur,from,to,'a');p.pos=to;update()}
+ say(`${ride()[0]} ${nm(cur)} ${to<from?'got dropped back':'zoomed ahead'} to ${to}`,'z');fx=[fx[0]+1,'go',[cur,from,to,'a']];push();await travel(cur,from,to,'a');p.pos=to;update()}
 // City event animations: a vehicle carries you, or water, a hole or an obstacle sends you back.
-async function cityScene(k,el,a,b,g){const icon=k=='a'?'🛺':T[k][0],big=(t,n=130)=>`<text y="${n*.35}" text-anchor="middle" font-size="${n}">${t}</text>`,mid=[(a[0]+b[0])/2,Math.min(a[1],b[1])-170];
+async function cityScene(k,el,a,b,g){const icon=k=='a'?ride()[0]:T[k][0],big=(t,n=130)=>`<text y="${n*.35}" text-anchor="middle" font-size="${n}">${t}</text>`,mid=[(a[0]+b[0])/2,Math.min(a[1],b[1])-170];
  if('zmeta'.includes(k)){if(k=='z')mk(g,H(`M${a[0]},${a[1]+45}L${b[0]},${b[1]+45}`,'none','#2b2b2b',12)+H(`M${a[0]},${a[1]+45}L${b[0]},${b[1]+45}`,'none','#e8c58a',4));
   const high=k=='e',path=high?[a,mid,b]:[a,[(a[0]+b[0])/2,(a[1]+b[1])/2],b],ride=mk(g,big(icon));
   run(ride,[T2(a[0]-240,a[1]+55),...path.map(p=>T2(p[0],p[1]+55)),T2(b[0]+240,b[1]+55,'scale(.6)')],2300);
@@ -205,24 +243,26 @@ async function cityScene(k,el,a,b,g){const icon=k=='a'?'🛺':T[k][0],big=(t,n=1
   run(el,[T2(...a),{...T2(a[0],a[1],'scale(1.5)'),offset:.4},T2(...mid,'rotate(540deg) scale(1.7)'),T2(...b,'rotate(1080deg)')],2100,200);await wait(2400);return}
  mk(g,`<ellipse cx="${a[0]}" cy="${a[1]+28}" rx="95" ry="42" fill="#1a1a1a" stroke="#777" stroke-width="10"/>`+`<g transform="translate(${a[0]+105},${a[1]-20})">${big(icon,90)}</g>`);
  run(el,[T2(...a,'scale(1.4)'),T2(a[0],a[1]-50,'rotate(-25deg) scale(1.4)'),{...T2(a[0],a[1]+30,'rotate(400deg) scale(0)'),offset:.45},{...T2(b[0],b[1]-200,'rotate(720deg) scale(0)'),offset:.55},T2(b[0],b[1]-90,'scale(1.6)'),T2(...b)],2300);await wait(2400)}
-function overlay(){if(map=='mumbai'||map=='chennai'){const rain=map=='mumbai';return `<g style="pointer-events:none" opacity=".55">`+range(rain?90:24).map(i=>{const x=(i*137)%1000,y=(i*263)%1000;return rain?`<path d="M${x},${y}l-9,28" stroke="#e3f3ff" stroke-width="3"><animateTransform attributeName="transform" type="translate" from="0 -60" to="-20 60" dur="${.45+i%3*.1}s" repeatCount="indefinite"/></path>`:`<path d="M${x},${y}q20,-12 40,0t40,0" stroke="#fff" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="${3+i%3}s" repeatCount="indefinite"/></path>`}).join('')+'</g>'}
+function overlay(){if(map=='mumbai'||map=='chennai'){const rain=map=='mumbai';return `<g class="rain" style="pointer-events:none">`+range(rain?90:24).map(i=>{const x=(i*137)%1000,y=(i*263)%1000;return rain?`<path d="M${x},${y}l-9,28" stroke="#e3f3ff" stroke-width="3"><animateTransform attributeName="transform" type="translate" from="0 -60" to="-20 60" dur="${.45+i%3*.1}s" repeatCount="indefinite"/></path>`:`<path d="M${x},${y}q20,-12 40,0t40,0" stroke="#fff" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="-20 0;20 0;-20 0" dur="${3+i%3}s" repeatCount="indefinite"/></path>`}).join('')+'</g>'}
  if(map=='delhi')return `<g class="mist" style="pointer-events:none">`+range(14).map(i=>`<ellipse cx="${(i*271)%1000}" cy="${(i*173)%1000}" rx="230" ry="90" fill="#eef1f5" opacity=".28"><animate attributeName="cx" values="${(i*271)%1000-90};${(i*271)%1000+90};${(i*271)%1000-90}" dur="${7+i%4}s" repeatCount="indefinite"/></ellipse>`).join('')+'</g>';return ''}
 // City background sounds, made in code.
 let nb;function hiss(d,freq,vol){if(mute||!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;src.buffer=nb;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+d/2);g.gain.linearRampToValueAtTime(.001,t+d);src.connect(f).connect(g).connect(ac.destination);src.start(t);src.stop(t+d)}
-function ambience(n){const r=Math.random();if(map=='mumbai'){if(n%8==0)hiss(2.7,3500,.05);if(r<.015)[311,370].forEach(f=>tone(f,f,.8,'sawtooth',0,.03))}
+function ambience(n){const r=Math.random();if(map=='mumbai'){if(n%8==0&&wet())hiss(2.7,3500,.05);if(r<.015)[311,370].forEach(f=>tone(f,f,.8,'sawtooth',0,.03))}
  if(map=='bengaluru'&&r<.05)[0,.18].forEach(d=>tone(430,420,.12,'square',d,.025));
  if(map=='chennai'){if(n%14==0)hiss(3,700,.14);if(r<.03)tone(880,870,1.4,'sine',0,.04)}
+ if(map=='newyork'){if(r<.04)[0,.2].forEach(d=>tone(370,360,.14,'square',d,.025));if(n%40==0)[0,.5,1,1.5].forEach((d,i)=>tone(i%2?900:650,i%2?650:900,.5,'sine',d,.025))}
+ if(map=='london'){if(n%10==0)hiss(3,2500,.035);if(n%48==0)[330,415,370,247].forEach((f,i)=>tone(f,f,.9,'sine',i*.55,.04))}
+ if(map=='tokyo'&&n%30==0)[659,523,587,392].forEach((f,i)=>tone(f,f,.35,'triangle',i*.25,.035))
+ if(map=='paris'&&r<.12){const f=[392,440,494,523,587][n%5];[f,f*1.008].forEach(q=>tone(q,q,.5,'sawtooth',0,.012))}
+ if(map=='dubai'&&n%12==0)hiss(3.5,900,.09);
  if(map=='delhi'&&r<.05)[0,.12,.3,.42].forEach(d=>tone(2100,2000,.09,'triangle',d,.035))}
 let choice='auto';
 const anyMap=()=>{const k=Object.keys(M);return k[Math.floor(Math.random()*k.length)]};
 const TAG='Auto: join players waiting on any map, or get a surprise city';
-$('mapsel').innerHTML='<option value="auto">🎲 Auto</option>'+Object.entries(M).map(([k,c])=>`<option value="${k}">${c.icon} ${c.name}</option>`).join('');
-$('maptag').textContent=TAG;
-$('mapsel').onchange=()=>{choice=$('mapsel').value;setMap(choice=='auto'?'jungle':choice);$('maptag').textContent=choice=='auto'?TAG:M[choice].tag};
 
 // Each city has its own route, events, road, tiles, backdrop and skyline.
-const BOARDS={"mumbai":{"E":{"44":[55,"z"],"53":[72,"m"],"9":[19,"e"],"71":[81,"t"],"49":[67,"z"],"14":[29,"m"],"33":[43,"e"],"87":[77,"c"],"22":[4,"q"],"89":[74,"r"],"20":[3,"b"],"68":[57,"c"],"38":[28,"q"],"96":[84,"r"],"62":[52,"b"],"85":[65,"c"],"41":[25,"q"]},"TOR":[54,66,82]},"bengaluru":{"E":{"30":[51,"z"],"63":[84,"m"],"68":[79,"e"],"33":[54,"t"],"57":[67,"z"],"21":[42,"m"],"8":[23,"e"],"55":[73,"t"],"71":[62,"c"],"78":[58,"q"],"26":[16,"r"],"35":[18,"b"],"38":[19,"c"],"40":[28,"q"],"89":[69,"r"]},"TOR":[27,32,77,85]},"chennai":{"E":{"82":[95,"z"],"48":[69,"m"],"62":[83,"e"],"9":[20,"t"],"17":[31,"z"],"4":[24,"m"],"30":[45,"e"],"38":[49,"t"],"52":[63,"z"],"71":[60,"c"],"15":[3,"q"],"36":[23,"r"],"55":[43,"b"],"84":[65,"c"],"40":[25,"q"],"57":[44,"r"],"92":[74,"b"]},"TOR":[18,88]},"delhi":{"E":{"72":[93,"z"],"40":[58,"m"],"6":[24,"e"],"29":[42,"t"],"20":[30,"z"],"62":[71,"m"],"69":[81,"e"],"23":[45,"t"],"66":[44,"c"],"87":[68,"q"],"27":[8,"r"],"50":[31,"b"],"54":[43,"c"],"25":[14,"q"],"46":[26,"r"],"18":[3,"b"],"97":[86,"c"]},"TOR":[61,78,80]}};
+const BOARDS={"mumbai":{"E":{"44":[55,"z"],"53":[72,"m"],"9":[19,"e"],"71":[81,"t"],"49":[67,"z"],"14":[29,"m"],"33":[43,"e"],"87":[77,"c"],"22":[4,"q"],"89":[74,"r"],"20":[3,"b"],"68":[57,"c"],"38":[28,"q"],"96":[84,"r"],"62":[52,"b"],"85":[65,"c"],"41":[25,"q"]},"TOR":[54,66,82]},"bengaluru":{"E":{"30":[51,"z"],"63":[84,"m"],"68":[79,"e"],"33":[54,"t"],"57":[67,"z"],"21":[42,"m"],"8":[23,"e"],"55":[73,"t"],"71":[62,"c"],"78":[58,"q"],"26":[16,"r"],"35":[18,"b"],"38":[19,"c"],"40":[28,"q"],"89":[69,"r"]},"TOR":[27,32,77,85]},"chennai":{"E":{"82":[95,"z"],"48":[69,"m"],"62":[83,"e"],"9":[20,"t"],"17":[31,"z"],"4":[24,"m"],"30":[45,"e"],"38":[49,"t"],"52":[63,"z"],"71":[60,"c"],"15":[3,"q"],"36":[23,"r"],"55":[43,"b"],"84":[65,"c"],"40":[25,"q"],"57":[44,"r"],"92":[74,"b"]},"TOR":[18,88]},"delhi":{"E":{"72":[93,"z"],"40":[58,"m"],"6":[24,"e"],"29":[42,"t"],"20":[30,"z"],"62":[71,"m"],"69":[81,"e"],"23":[45,"t"],"66":[44,"c"],"87":[68,"q"],"27":[8,"r"],"50":[31,"b"],"54":[43,"c"],"25":[14,"q"],"46":[26,"r"],"18":[3,"b"],"97":[86,"c"]},"TOR":[61,78,80]},"newyork":{"E":{"60":[82,"z"],"74":[96,"m"],"62":[78,"e"],"68":[90,"t"],"26":[47,"z"],"21":[31,"m"],"71":[92,"e"],"53":[69,"t"],"23":[41,"z"],"44":[25,"c"],"50":[35,"q"],"85":[63,"r"],"28":[13,"b"],"15":[3,"c"],"95":[83,"q"],"57":[48,"r"],"30":[19,"b"],"77":[66,"c"]},"TOR":[42,87]},"london":{"E":{"40":[62,"z"],"13":[22,"m"],"57":[72,"e"],"59":[68,"t"],"31":[49,"z"],"16":[26,"m"],"66":[81,"e"],"7":[25,"t"],"37":[19,"c"],"61":[43,"q"],"51":[32,"r"],"75":[64,"b"],"97":[86,"c"],"89":[79,"q"],"69":[60,"r"],"87":[74,"b"]},"TOR":[46,84,85]},"tokyo":{"E":{"55":[72,"z"],"17":[28,"m"],"51":[63,"e"],"40":[49,"t"],"31":[41,"z"],"75":[84,"m"],"15":[26,"e"],"68":[88,"t"],"44":[58,"z"],"23":[33,"m"],"90":[80,"c"],"46":[25,"q"],"57":[43,"r"],"73":[52,"b"],"20":[7,"c"],"86":[69,"q"],"61":[47,"r"],"94":[78,"b"],"37":[18,"c"]},"TOR":[19,60]},"paris":{"E":{"32":[46,"z"],"51":[62,"m"],"27":[47,"e"],"8":[18,"t"],"67":[79,"z"],"54":[73,"m"],"6":[22,"e"],"65":[81,"t"],"17":[36,"z"],"10":[24,"m"],"45":[25,"c"],"89":[68,"q"],"19":[3,"r"],"60":[38,"b"],"69":[58,"c"],"35":[14,"q"],"83":[63,"r"]},"TOR":[55,59,78]},"dubai":{"E":{"66":[77,"z"],"74":[86,"m"],"44":[57,"e"],"6":[22,"t"],"48":[62,"z"],"24":[38,"m"],"3":[20,"e"],"26":[7,"c"],"37":[23,"q"],"52":[32,"r"],"58":[42,"b"],"93":[80,"c"],"68":[53,"q"],"84":[69,"r"],"54":[45,"b"]},"TOR":[29,36,67,72]}};
 const JE=JSON.parse(JSON.stringify(E)),JTOR=[...TOR];
 function setBoard(k){const b=BOARDS[k]||{E:JE,TOR:JTOR};for(const n in E)delete E[n];Object.assign(E,JSON.parse(JSON.stringify(b.E)));TOR.splice(0,TOR.length,...b.TOR)}
 const DIAG=(()=>{const l=[];for(let d=0;d<19;d++){const c=Array.from({length:10},(_,x)=>[x,d-x]).filter(([,y])=>y>=0&&y<10);l.push(...(d%2?c.reverse():c))}return l})();
@@ -230,18 +270,30 @@ const SPIRAL=(()=>{const l=[];let x=0,y=0,dx=1,dy=0;const seen=new Set();for(let
 function xy(n){const i=n-1,r=Math.floor(i/10),c=r%2?9-i%10:i%10;
  if(map=='mumbai'){const up=r%2?9-i%10:i%10;return[50+r*100+Math.sin(up*.9)*26,950-up*100]}
  if(map=='bengaluru'){const[a,b]=DIAG[i];return[50+a*100,950-b*100]}
+ if(map=='newyork'){const k=Math.floor(i/20),m=i%20,row=Math.floor(m/2),up=k%2?9-row:row;return[50+(2*k+(m%4==1||m%4==2?1:0))*100,950-up*100]}
+ if(map=='london'){const k=Math.floor(i/20),m=i%20,col=Math.floor(m/2),a=k%2?9-col:col;return[50+a*100,950-(2*k+(m%4==1||m%4==2?1:0))*100]}
+ if(map=='tokyo'){if(i<50)return[50+c*100,950-r*100];const j=i-50,col=Math.floor(j/5),up=col%2?4-j%5:j%5;return[950-col*100,450-up*100]}
+ if(map=='paris')return[50+c*100,950-r*100-Math.sin(c/9*Math.PI)*48+20];
+ if(map=='dubai')return[50+c*100,950-r*100+(c%2?-28:28)];
  if(map=='delhi'){const[a,b]=SPIRAL[i];return[50+a*100,950-b*100]}
  if(map=='chennai')return[50+c*100,945-r*100+Math.sin(c*.85)*34];
  return[50+c*100,950-r*100+Math.sin(c*1.4+r)*14]}
-const ROAD={jungle:[['#5a3418',58],['#d9a866',44]],mumbai:[['#20242e',62],['#8b93a6',48],['#fff',34,'6 16'],['#8b93a6',26]],bengaluru:[['#f4f4f4',60],['#3a3a40',50],['#ffd400',5,'18 16']],chennai:[['#a9743a',60],['#f6d79a',46],['#fff',4,'2 20']],delhi:[['#5e1f16',64],['#c9604a',50],['#f3d6b0',6,'26 8']]};
+const ROAD={newyork:[['#111',62],['#55585f',50],['#f7c325',8,'14 12']],london:[['#7a1f26',60],['#d8d2c4',46],['#b5303a',8]],tokyo:[['#3a2c66',58],['#f7b8cf',44],['#fff',5,'4 18']],paris:[['#6b6f86',60],['#e8ddd0',48],['#6b6f86',44,'3 14'],['#e8ddd0',30]],dubai:[['#8a5a1f',58],['#e7b960',44],['#fff3c4',5,'30 14']],jungle:[['#5a3418',58],['#d9a866',44]],mumbai:[['#20242e',62],['#8b93a6',48],['#fff',34,'6 16'],['#8b93a6',26]],bengaluru:[['#f4f4f4',60],['#3a3a40',50],['#ffd400',5,'18 16']],chennai:[['#a9743a',60],['#f6d79a',46],['#fff',4,'2 20']],delhi:[['#5e1f16',64],['#c9604a',50],['#f3d6b0',6,'26 8']]};
 // tile outline for each city
 function tile(x,y,r,attr){if(map=='mumbai')return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="9" ${attr}/>`;
  const poly=(k,rot,inner)=>`<polygon points="${range(k).map(i=>{const a=rot+i*2*Math.PI/k,q=inner&&i%2?r*inner:r*1.1;return `${(x+q*Math.cos(a)).toFixed(1)},${(y+q*Math.sin(a)).toFixed(1)}`}).join(' ')}" stroke-linejoin="round" ${attr}/>`;
+ if(map=='newyork')return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="3" ${attr}/>`;
+ if(map=='tokyo')return poly(10,-Math.PI/2,.84);if(map=='paris')return poly(5,-Math.PI/2);if(map=='dubai')return poly(8,0,.82);
  if(map=='bengaluru')return poly(6,0);if(map=='delhi')return poly(8,Math.PI/8);if(map=='chennai')return poly(20,0,.84);return `<circle cx="${x}" cy="${y}" r="${r}" ${attr}/>`}
 function backdrop(){const fill=(a,b)=>`<defs><linearGradient id="bk" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="-8" y="-8" width="1016" height="1016" rx="26" fill="url(#bk)"/>`;
  if(map=='mumbai')return fill('#0d3b5c','#2f7f9e')+range(60).map(i=>`<path d="M${(i*173)%960},${(i*97)%1000}q22,-14 44,0t44,0" stroke="#bfe9ff" stroke-width="4" fill="none" opacity=".35"/>`).join('')+range(10).map(i=>`<rect x="${i*100+6}" y="0" width="88" height="1000" rx="30" fill="#39455f" opacity=".45"/>`).join('');
  if(map=='bengaluru')return fill('#3f8f45','#8fd06a')+range(81).map(i=>{const x=100+(i%9)*100,y=100+Math.floor(i/9)*100;return `<circle cx="${x}" cy="${y}" r="${20+i%3*5}" fill="${['#2f7a38','#b98ad6','#2f7a38','#e98fb0'][i%4]}"/>`}).join('');
  if(map=='chennai')return fill('#f3cd85','#ffe9bd')+range(10).map(r=>r%3==1?'':'').join('')+`<path d="M-8,-8H1008V300Q750,230 500,300T-8,300Z" fill="#35a9c4"/><path d="M-8,300Q242,370 500,300T1008,300" stroke="#fff" stroke-width="14" fill="none"/>`;
+ if(map=='newyork')return fill('#3c3f4d','#6a6f82')+Array.from({length:36},(_,i)=>`<rect x="${(i%6)*170+25}" y="${Math.floor(i/6)*170+20}" width="130" height="130" rx="6" fill="${i%7==3?'#3f8f4a':'#2b2e3b'}"/>`).join('');
+ if(map=='london')return fill('#8b93a8','#c3c9d6')+'<path d="M-8,760C220,560 330,900 520,620S800,260 1008,340" fill="none" stroke="#3f6f8f" stroke-width="120"/>';
+ if(map=='tokyo')return fill('#2a1f52','#7a5aa0')+Array.from({length:90},(_,i)=>`<ellipse cx="${(i*137)%1000}" cy="${(i*241)%1000}" rx="13" ry="8" fill="#ffc1d8" opacity=".65" transform="rotate(${i*31} ${(i*137)%1000} ${(i*241)%1000})"/>`).join('');
+ if(map=='paris')return fill('#9fbf8a','#cfe0b8')+'<path d="M-8,420Q250,300 500,470T1008,430" fill="none" stroke="#6fa8c8" stroke-width="90"/>'+Array.from({length:40},(_,i)=>`<circle cx="${(i*173)%1000}" cy="${(i*97)%1000}" r="22" fill="#5f9457"/>`).join('');
+ if(map=='dubai')return fill('#d99a45','#f6d28c')+Array.from({length:9},(_,i)=>`<path d="M-8,${i*125+80}Q250,${i*125-30} 500,${i*125+80}T1008,${i*125+80}" fill="none" stroke="#b87a2c" stroke-width="14" opacity=".4"/>`).join('');
  return fill('#c98a5a','#e9c59a')+range(9).map(i=>`<circle cx="500" cy="500" r="${70+i*80}" fill="none" stroke="#8e3b2c" stroke-width="10" opacity=".3"/>`).join('')+range(8).map(i=>`<path d="M500,500L${500+720*Math.cos(i*Math.PI/4)},${500+720*Math.sin(i*Math.PI/4)}" stroke="#8e3b2c" stroke-width="7" opacity=".25"/>`).join('')}
 // Skyline shown around the board.
 function skyline(k){const box=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,p=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,o=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,n=(k,f)=>range(k).map(f).join('');
@@ -251,11 +303,29 @@ function skyline(k){const box=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="$
  if(k=='chennai')s=o(70,44,26,'#ffd447')+n(6,i=>box(150+i*9,130-i*20,104-i*18,20,['#e2703a','#d95d7a','#3aa8a0','#e8b73e','#7a6ad0','#e2703a'][i])+n(5-i,j=>o(166+i*9+j*16,140-i*20,5,'#fff3d0')))+p('M182,12Q202,-6 222,12Z','#e8b73e')+p('M320,140L330,40H356L366,140Z','#fff')+n(3,i=>box(327-i*2,62+i*28,32+i*4,12,'#e53935'))+box(328,26,30,16,'#333')+p('M40,146Q36,100 56,72','none','#7a4a22',8)+p('M56,72q-36,-14 -46,14q22,-14 46,-14q-8,-34 -36,-28q28,4 36,28q22,-28 46,-12q-30,-4 -46,12q34,-4 40,24q-18,-22 -40,-24Z','#2e8b3d')+p('M0,146q25,-12 50,0t50,0t50,0t50,0t50,0t50,0t50,0t50,0V160H0Z','#1c7ca8');
  if(k=='delhi')s=box(0,108,130,42,'#a8402f')+n(7,i=>box(i*19,96,12,14,'#a8402f'))+n(3,i=>p(`M${14+i*40},150v-20a11,13 0 0 1 22,0v20Z`,'#5e1f16'))+p('M150,150V40H250V150H222V98A22,28 0 0 0 178,98V150Z','#e3c08c','#8a6a3a',3)+box(142,28,116,14,'#d0a86c')+box(172,14,56,16,'#d0a86c')+p('M316,150L330,10H348L362,150Z','#b5553c')+n(5,i=>box(324-i*3,32+i*24,30+i*6,6,'#f0d2a8'))+box(0,150,400,10,'#4c8440');
  if(k=='jungle')s=p('M0,160L90,60L150,120L230,30L320,130L360,90L400,160Z','#2e6b4a')+p('M205,58L230,30L254,57L240,52L230,62L218,50Z','#fff')+n(11,i=>box(17+i*37,128,7,26,'#6b4226')+o(20+i*37,122,16+i%3*4,['#2e8b3d','#57b04a'][i%2]));
+  if(k=='newyork')s=n(14,i=>{const h=50+(i*53)%90,x=i*29;return box(x,150-h,25,h,['#1c2038','#2b3154'][i%2])+n(4,j=>box(x+5+j%2*11,158-h+Math.floor(j/2)*16,5,7,'#ffd97a'))})+box(184,20,32,130,'#353c66')+box(198,2,4,20,'#353c66')+p('M300,150L312,96L306,60L318,52L330,60L324,96L340,150Z','#6fbfa8')+o(318,46,9,'#6fbfa8')+box(336,26,6,34,'#6fbfa8')+o(339,22,7,'#ffd447')+box(0,148,400,12,'#222');
+ if(k=='london')s=box(60,30,40,120,'#c99b5a')+p('M60,30L80,2L100,30Z','#7a5a34')+o(80,52,15,'#fff')+p('M80,52V42M80,52H88','none','#222',3)+o(290,80,62,'none')+p('M290,18a62,62 0 1 0 .1,0M290,18V142M228,80H352M246,36L334,124M334,36L246,124M290,80L262,150M290,80L318,150','none','#e8edf5',3)+n(8,i=>o(290+62*Math.cos(i*Math.PI/4),80+62*Math.sin(i*Math.PI/4),7,'#b5303a'))+box(140,96,62,42,'#b5303a',8)+n(3,i=>box(146+i*19,102,13,11,'#fff')+box(146+i*19,120,13,11,'#fff'))+o(152,140,7,'#222')+o(190,140,7,'#222')+box(0,148,400,12,'#3f6f8f');
+ if(k=='tokyo')s=p('M0,150L110,36L220,150Z','#6a5a9a')+p('M82,65L110,36L138,65L126,60L116,72L104,60L94,68Z','#fff')+p('M258,150L292,20H300L334,150H314L296,80L278,150Z','#e5533d')+box(270,100,52,9,'#fff')+box(282,62,28,8,'#fff')+box(294,0,4,22,'#e5533d')+n(7,i=>box(18+i*58,118,6,32,'#5a3a3a')+o(21+i*58,114,20,'#f7a8c4')+o(8+i*58,126,12,'#ffc1d8'))+box(0,148,400,12,'#3a2c66');
+ if(k=='paris')s=p('M150,150Q188,100 193,20H207Q212,100 250,150H228Q200,108 172,150Z','#6b5a55')+box(178,92,44,7,'#6b5a55')+box(188,52,24,6,'#6b5a55')+box(198,2,4,20,'#6b5a55')+p('M30,150V78H116V150H92V116A19,22 0 0 0 54,116V150Z','#e8d3ae','#9a7a4a',3)+box(24,66,98,14,'#d9bf90')+n(3,i=>o(300+i*32,66+i%2*22,20,['#e98fb0','#f2c14e','#7ab8d9'][i])+p(`M${300+i*32},${86+i%2*22}L${296+i*32},150`,'none','#555',1.5))+box(0,148,400,12,'#6fa8c8');
+ if(k=='dubai')s=o(56,40,22,'#ffd447')+p('M188,150L194,70L198,70L199,4H202L204,50L208,50L214,150Z','#cfe0ee','#8aa0b8',2)+p('M300,150V22Q362,62 352,150Z','#fff','#8aa0b8',3)+p('M300,22V8','none','#8aa0b8',3)+n(5,i=>box(110+i*15,90+(i*31)%35,12,60,'#3f7f99'))+p('M0,150Q60,112 130,146T270,142T400,136V160H0Z','#c98a3c')+p('M40,134q4,-16 14,-8q6,-14 16,-2l8,-12l7,3l-6,12l-3,22h-5l-2,-14h-22l-3,14h-5Z','#7a4a22');
  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160">${s}</svg>`)}")`}
-const SKYBG={jungle:['#0f4a3a','#1b6b4a'],mumbai:['#141c3c','#3b4f86'],bengaluru:['#16402a','#6aa9c4'],chennai:['#0f5c86','#f0a96a'],delhi:['#4a2f55','#d98c6a']};
+const SKYBG={newyork:['#1a1d36','#d9813c'],london:['#39415c','#8a93aa'],tokyo:['#21174a','#d9709a'],paris:['#3f5f94','#e8b4b8'],dubai:['#14566f','#e8a552'],jungle:['#0f4a3a','#1b6b4a'],mumbai:['#141c3c','#3b4f86'],bengaluru:['#16402a','#6aa9c4'],chennai:['#0f5c86','#f0a96a'],delhi:['#4a2f55','#d98c6a']};
 function dress(k){const[a,b]=SKYBG[k],st=document.body.style;st.background=`linear-gradient(${a},${b})`;st.setProperty('--sky',skyline(k));document.documentElement.style.background=a;document.querySelector('meta[name=theme-color]').content=a}
 
-dress('jungle');
+const INDIA=['mumbai','bengaluru','chennai','delhi'],WORLD=['newyork','london','tokyo','paris','dubai'];
+let tab='All',waiting={};
+function card(k,extra=''){const c=M[k],el=document.createElement('button');el.type='button';el.className='mapcard';
+ const info=k=='auto'?{name:'Auto',icon:'🎲',tag:'Join whoever is waiting, or get a surprise map'}:c;
+ el.innerHTML=`<b>${info.icon} ${info.name}</b><small>${info.tag}</small>`+(waiting[k]?`<em>${waiting[k]} waiting</em>`:'')+extra;
+ el.style.backgroundImage=k=='auto'?'linear-gradient(120deg,#7b2ff7,#f107a3,#ff9100)':`linear-gradient(#0000 40%,#000d),${skyline(k)},linear-gradient(160deg,${SKYBG[k]})`;
+ if(k=='auto')el.style.backgroundSize='cover';return el}
+function picker(){const open=card(choice,'<i>Tap to change map ▾</i>');$('mapbtn').className='mapcard';$('mapbtn').innerHTML=open.innerHTML;$('mapbtn').style.cssText=open.style.cssText;
+ const list=tab=='India'?INDIA:tab=='World'?WORLD:['auto','jungle',...INDIA,...WORLD];
+ $('tabs').innerHTML='';['All','India','World'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;picker()};$('tabs').append(b)});
+ $('grid').innerHTML='';list.forEach(k=>{const el=card(k);if(k=='auto')el.classList.add('auto');el.setAttribute('aria-pressed',k==choice);el.dataset.map=k;el.onclick=()=>{choice=k;setMap(k=='auto'?'jungle':k);$('maps').close();picker()};$('grid').append(el)})}
+$('mapbtn').onclick=()=>{picker();$('maps').showModal()};
+$('maps').onclick=e=>{if(e.target===$('maps'))$('maps').close()};
+setMap('jungle');picker();
 let ac,mute=false;
 function tone(f,to,d=.2,type='triangle',at=0,vol=.12){if(mute||hush)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
 const S={dice:()=>{for(let i=0;i<11;i++)tone(150+Math.random()*500,80,.04,'square',i*.075)},hop:()=>tone(300,520,.09),z:()=>tone(300,1400,.8,'sawtooth'),m:()=>tone(150,900,.3,'sine'),e:()=>[0,.18].forEach(a=>tone(1800,900,.16,'sawtooth',a)),t:()=>[262,330,392].forEach((f,i)=>tone(f,f,.2,'sine',i*.2)),c:()=>tone(140,60,.6,'sawtooth'),q:()=>[0,.15,.3,.45].forEach(a=>tone(120,240,.12,'sine',a)),r:()=>[0,.1,.2,.3,.4].forEach(a=>tone(90,40,.2,'square',a)),b:()=>[0,.12].forEach(a=>tone(600,60,.2,'square',a)),n:()=>tone(400,1500,.7,'sine'),power:()=>[523,659,988].forEach((f,i)=>tone(f,f,.15,'square',i*.08)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.25,'square',i*.16))};
@@ -384,7 +454,7 @@ for(let i=0;i<18;i++)s+=`<text x="${(i%9)*112+45+(i>8?40:0)}" y="${800-z*200+(i>
 let path='';for(let n=1;n<=100;n++)path+=(n>1?'L':'M')+xy(n);
 for(const[c,w,dash]of ROAD[map])s+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${dash?'butt':'round'}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
 if(map=='chennai')for(const row of[1,4,7])s+=`<path d="M${range(10).map(i=>xy(row*10+1+i)).join('L')}" fill="none" stroke="#1288d8" stroke-width="84" stroke-linecap="round" opacity=".6"/>`;
-for(let n=1;n<=100;n++){const[x,y]=xy(n),k=E[n]?.[1]||(TOR.includes(n)?'n':''),icon=n==100?'🏆':k=='n'?WILD[0][0]:k?T[k][0]:special(n)?(AUTO.includes(n)?'🛺':'🚦'):'';
+for(let n=1;n<=100;n++){const[x,y]=xy(n),k=E[n]?.[1]||(TOR.includes(n)?'n':''),icon=n==100?'🏆':k=='n'?WILD[0][0]:k?T[k][0]:special(n)?(AUTO.includes(n)?ride()[0]:'🚦'):'';
 const fill=n==100?'#ffc93c':!k&&icon?'#fff3d0':!k?'#fff3d0':k=='n'?'#8e5bd9':'zmet'.includes(k)?'#2fbf4a':'#e53935';
 const hide=icon&&n<100;if(hide)s+=tile(x,y,33,'fill="#fff3d0" stroke="#fff" stroke-width="2"')+`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev" data-n="${n}">`;
 s+=tile(x,y+5,icon?40:33,'fill="#0004"')+tile(x,y,icon?40:33,`fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"`);
@@ -432,9 +502,11 @@ if(tn!==seenTurn){seenTurn=tn;left=30}else if(!busy){left--;if(left<=5&&left>0&&
 if(left<=0){say(`Time's up! ${nm(cur)}'s turn is skipped.`,'c');left=30;next()}
 clock();push()},1000);
 async function turn(){if(busy||over)return;busy=true;const p=P[cur];update();const d=1+Math.floor(Math.random()*6);say('');anim(d);fx=[fx[0]+1,'dice',d];push();await wait(2700);
-if(p.pos+d>100){say(`${nm(cur)} needs exactly ${100-p.pos} to finish.`);await wait(1500)}else{
-for(let i=0;i<d;i++){p.pos++;snd('hop');update();await wait(230)}
-let to,k;if(E[p.pos])[to,k]=E[p.pos];else if(TOR.includes(p.pos)){k='n';to=Math.min(99,p.pos-6+Math.floor(Math.random()*15))}
+const go=rush()?Math.ceil(d/2):d,gap=map=='london'&&d==1&&p.pos>1;
+if(rush()&&go<d){say(`🚕 Rush hour!\nYour ${d} becomes ${go}`,'c');await wait(1200)}
+if(gap){p.pos=Math.max(1,p.pos-3);say(`⚠️ Mind the gap!\n${nm(cur)} slips back to ${p.pos}`,'c');update();await wait(1500)}else if(p.pos+go>100){say(`${nm(cur)} needs exactly ${100-p.pos} to finish.`);await wait(1500)}else{
+for(let i=0;i<go;i++){p.pos++;snd('hop');update();await wait(230)}
+let to,k;const shut=E[p.pos]&&strike()&&'zmet'.includes(E[p.pos][1]);if(shut){say(`✊ Strike!\n${T[E[p.pos][1]][1]} is closed`,'c');await wait(1500)}else if(E[p.pos])[to,k]=E[p.pos];else if(TOR.includes(p.pos)){k='n';to=Math.min(99,p.pos-6+Math.floor(Math.random()*15))}
 const hit=k?-1:traps.findIndex(x=>x[0]==p.pos&&x[2]!=cur);if(hit>=0){const x=traps[hit];x[4]=1;[,k,,to]=x;update()}
 if(k){const back=to<p.pos,name=k=='n'?WILD[0][1]:T[k][1];
 const river=p.a==7&&k=='c',guard=!p.cd&&((p.a==3&&'rn'.includes(k))||(p.a==6&&'qb'.includes(k)));
@@ -453,7 +525,7 @@ $('back').onclick=()=>location.reload();
 const myId=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
 let searching=false;
 const playing=()=>P.length&&!over?1:0;
-async function ping(){try{const r=await(await fetch(`/ping?id=${myId}&playing=${playing()}`)).json();$('counts').textContent=`🟢 ${r.online} online · ${r.playing} playing now`;[...$('mapsel').options].forEach(o=>{const n=r.waiting?.[o.value]||0;o.dataset.base=o.dataset.base||o.textContent;o.textContent=o.dataset.base+(n?` (${n} waiting)`:'')})}catch{$('counts').textContent=''}}
+async function ping(){try{const r=await(await fetch(`/ping?id=${myId}&playing=${playing()}`)).json();$('counts').textContent=`🟢 ${r.online} online · ${r.playing} playing now`;waiting=r.waiting||{};picker()}catch{$('counts').textContent=''}}
 ping();setInterval(ping,10000);
 async function online(){mode='online';tone(1,2,.01);searching=true;$('menu').hidden=true;$('setup').hidden=false;$('pl').hidden=true;$('cl').hidden=true;
 const go=$('go');go.hidden=true;go.textContent='Play with AI';go.onclick=()=>{searching=false;mode='ai';$('n').value=4;if(choice=='auto')setMap(anyMap());start()};
