@@ -2,7 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{randomUUID}=require('crypto');
 const page=path.join(__dirname,'index.html'),rooms=new Map(),PORT=process.env.PORT||3000;
 const share=room=>{const data=JSON.stringify({peers:[...room.values()].map(c=>({peer:c.id,presence:c.presence}))});room.forEach(c=>c.res.write(`data: ${data}\n\n`));};
-const files={'/icon-192.png':'image/png','/icon-512.png':'image/png'};
+const files={'/icon-192.png':'image/png','/icon-512.png':'image/png','/mumbai-voice.mp3':'audio/mpeg'};
 // Online play: who is on the site, and a lobby of up to 4 players for each map (plus Auto).
 const MAPS=['jungle','mumbai','bengaluru','chennai','delhi','newyork','london','tokyo','paris','dubai'];
 const online=new Map(),queues=new Map(),matched=new Map(),WAIT=30000;

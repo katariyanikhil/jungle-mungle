@@ -513,13 +513,22 @@ if(p.a==7)return o.find(q=>q.pos>p.pos);
 if(p.a>7){const l=spots(p).filter(n=>!fogged()||near(n,p.pos));return l.length?{l}:false}
 return false}
 let hide;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>t.classList.remove('on'),2500)}
+// Mumbai voice lines: one recording, played a slice at a time.
+const CUTS=[[0,1.89],[2.29,3.61],[4.01,5.51],[5.91,7.87],[8.27,10.23],[10.63,12.53],[12.93,14.63],[15.1,16.5],[16.93,18.7],[19.13,20.87],[21.3,23.07],[23.48,25.21],[25.61,27.08],[27.49,28.98],[29.39,30.58],[31,32.67],[33.07,34.58],[35,37.18],[37.59,39.46],[39.9,41.35],[41.78,43.35],[43.76,44.52],[44.92,45.86]];
+const CUES=['Caught in a trap','Local train!','BEST bus!','Rescue chopper!','Harbour ferry!','Flooded street!','Open drain!','Traffic jam!','Dug-up road!','Cyclone!','Monsoon!',/zoomed ahead|got dropped back/,'used Shortcut','used Join the tour','used Showstopper','used Stand firm','used Sprint','used Fare ride','used Safe crossing',/used Reel in\n(?!Blocked)/,'used Roadblock','used Dig up road','reached 100!'];
+const CLIP=[21,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,22];
+const rec=fetch('mumbai-voice.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let voiceBuf,talking;
+async function voice(i){if(map!='mumbai'||mute||i==null)return;try{ac=ac||new AudioContext();ac.resume();voiceBuf=voiceBuf||rec.then(a=>a&&ac.decodeAudioData(a));const buf=await voiceBuf;if(!buf||mute)return;
+ talking?.stop();talking=ac.createBufferSource();talking.buffer=buf;talking.connect(ac.destination);const[a,b]=CUTS[i];talking.start(0,a,b-a);window.lastClip=i}catch{}}
+const speak=m=>{const n=CUES.findIndex(c=>typeof c=='string'?m.includes(c):c.test(m));if(n>=0)voice(CLIP[n])};
+function toast(m){speak(m);const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>t.classList.remove('on'),2500)}
 function announce(m){say(m)}
 async function next(){const p=P[cur],g=gm;if(p.cd)p.cd--;busy=true;let held=[];if(!over)for(;;){do{cur=(cur+1)%P.length}while(P[cur].rank);if(!P[cur].skip)break;P[cur].skip=0;held.push(nm(cur))}tn++;
 if(held.length){say(`🚦 ${held.join(', ')} waits at the signal`,'c');update();await wait(1800)}await weather();if(g!=gm)return;busy=false;update();if(!over&&P[cur].ai)ai()}
 function arrive(p){if(p.pos!=100||p.rank)return;p.rank=1+P.filter(q=>q.rank&&!q.gone).length;const rest=P.filter(q=>!q.rank);if(rest.length==1){rest[0].rank=P.filter(q=>!q.gone).length;over=true}else say(`${nm(P.indexOf(p))} reached 100!`,'win')}
 let told=false;
-function tell(){const y=you();if(!y?.rank||told)return;told=true;S.win();show(`<h2>${y.rank==1?'🎉 You win!':`You lost. You finished in position ${y.rank}.`}</h2>${over&&mode!='join'&&P.filter(q=>!q.gone).length>1?'<button onclick="rematch()">Rematch</button>':''}${mode=='join'?'<p>The host can start a rematch.</p>':''}`)}
+function tell(){const y=you();if(!y?.rank||told)return;told=true;S.win();if(y.rank==1)voice(22);show(`<h2>${y.rank==1?'🎉 You win!':`You lost. You finished in position ${y.rank}.`}</h2>${over&&mode!='join'&&P.filter(q=>!q.gone).length>1?'<button onclick="rematch()">Rematch</button>':''}${mode=='join'?'<p>The host can start a rematch.</p>':''}`)}
 let picking=null;
 function pickSpot(){const p=P[cur],at=tn;picking=at;show(`<h2>Where do you want the trap?</h2><p>Your space or any space behind it.</p><div class="pick">${spots(p).reverse().map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`);
 document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{picking=null;$('dlg').close();if(at!==tn||busy)return;const n=+b.dataset.n;mode=='join'?send('abil',n):useAbility(n)})}
@@ -549,7 +558,7 @@ const hit=k?-1:traps.findIndex(x=>x[0]==p.pos&&x[2]!=cur);if(hit>=0){const x=tra
 if(k){const back=to<p.pos,name=k=='n'?WILD[0][1]:T[k][1];
 const river=p.a==7&&k=='c',guard=!p.cd&&((p.a==3&&'rn'.includes(k))||(p.a==6&&'qb'.includes(k)));
 if(back&&(river||guard)){if(guard)p.cd=4;await cast(cur,p.a,p.pos,p.pos,-1);announce(`${nm(cur)} used ${hero(p.a).move}\nBlocked the ${name}`);await wait(1800)}
-else{say(`${T[k]?T[k][0]:WILD[0][0]} ${name}!\n${nm(cur)} ${back?'goes back':'moves forward'} to ${to}`,k);await wait(500);fx=[fx[0]+1,'go',[cur,p.pos,to,k]];push();await travel(cur,p.pos,to,k);p.pos=to}
+else{say(`${T[k]?T[k][0]:WILD[0][0]} ${name}!\n${nm(cur)} ${back?'goes back':'moves forward'} to ${to}${hit>=0?'\nCaught in a trap!':''}`,k);await wait(500);fx=[fx[0]+1,'go',[cur,p.pos,to,k]];push();await travel(cur,p.pos,to,k);p.pos=to}
 update();await wait(900)}
 else if(map!='jungle'&&AUTO.includes(p.pos))await rickshaw(p);
 if(map=='bengaluru'&&SIGNAL.includes(p.pos)&&red()){p.skip=1;say(`🔴 Red light!\n${nm(cur)} misses the next turn`,'c');await wait(1800)}}
