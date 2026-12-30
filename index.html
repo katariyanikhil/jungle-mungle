@@ -77,6 +77,7 @@ dialog#maps{background:#10231f;color:#fff8e1;border-color:#ffc93c;text-align:cen
 #game.urgent{background:#8e1c1c}
 .ev.hid{visibility:hidden}.rain{opacity:0;transition:opacity .8s}#board.wet .rain{opacity:.55}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
 .page,dialog{scrollbar-width:none}.page::-webkit-scrollbar,dialog::-webkit-scrollbar{display:none}
+#board{height:calc(100% - 34px);align-self:start}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
 <div id="menu"><button id="mapbtn" aria-haspopup="dialog"></button><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
@@ -126,7 +127,7 @@ const E={4:[14,'z'],9:[17,'m'],16:[6,'c'],21:[33,'z'],28:[19,'c'],36:[46,'e'],43
 const T={z:['🪢','Zipline'],m:['🍄','Bounce mushroom'],e:['🦅','Eagle rescue'],t:['🐢','Turtle express'],c:['🐊','Crocodile river'],q:['🟤','Quicksand'],r:['🪨','Rockslide'],b:['🌉','Collapsing bridge']};
 const TOR=[25,54,89],COL=['#4caf50','#29b6f6','#d9a05b','#8e5bd9','#ef6c57'],ZN=['Jungle entrance','Waterfall crossing','Ancient ruins','Crystal caves','Mountain summit'],PC=['#ff5252','#40c4ff','#ffee58','#e040fb','#69f0ae','#ff9100','#fff','#ff80ab','#b0bec5','#c6ff00'];
 const row=(icon,name,text,c='#ffc93c')=>`<div class="row" style="border-color:${c}"><span>${icon}</span><div><b>${name}</b><br>${text}</div></div>`;
-const animal=i=>row(`<svg viewBox="-40 -48 80 80" style="width:54px;height:54px;flex:none">${ART(i)}</svg>`,A[i][1],ability$(i));
+const animal=i=>row(`<svg viewBox="-40 -48 80 80" style="width:54px;height:54px;flex:none">${hero(i).art}</svg>`,hero(i).name,hero(i).text);
 // Guide entries. To list a new event, add it to T and give it a line under BOOST, TRAP or WILD.
 const BOOST={z:'Ride forward along the line',m:'Bounce forward',e:'Get flown forward',t:'Hitch a ride forward'};
 const TRAP={c:'Get swept backward',q:'Sink backward',r:'Get knocked backward',b:'Fall backward'};
@@ -134,8 +135,8 @@ const WILD=[['🌪','Tornado','Spins you anywhere from 6 back to 8 ahead']];
 const col=(title,note,list,c)=>`<section><h2>${title}</h2><p class="note">${note}</p>`+list.map(x=>row(x[0],x[1],x[2],c)).join('')+'</section>';
 const events=o=>Object.entries(o).map(([k,how])=>[T[k][0],T[k][1],how]);
 const jungle=()=>'<div class="two">'+col('Boosts','These move you forward',events(BOOST),'#4caf50')+col('Traps','These send you back',events(TRAP),'#e53935')+'</div>'+`<h2>Wild cards</h2><p class="note">These can help you or hurt you</p><div class="cards">${WILD.map(x=>row(x[0],x[1],x[2],'#8e5bd9')).join('')}</div>`;
-const rules=()=>'<h2>How to play</h2><p>Take turns rolling one die. Land exactly on 100. The first one there wins, and play continues until only one player is left. A roll past 100 means you stay. You have 30 seconds to play your turn, or it is skipped. Sharing a space is fine.</p><p>Animals are dealt at random. You have one ability charge, which refills 3 of your turns after use. Use your button ability before rolling; you still get your roll. A laid trap is hidden from everyone but its owner. It shows when another player rolls onto it, then disappears.</p>';
-const guide=()=>rules()+'<h2>Animals</h2><div class="cards">'+A.map((a,i)=>animal(i)).join('')+'</div>'+jungle()+extras();
+const rules=()=>'<h2>How to play</h2><p>Take turns rolling one die. Land exactly on 100. The first one there wins, and play continues until only one player is left. A roll past 100 means you stay. You have 30 seconds to play your turn, or it is skipped. Sharing a space is fine.</p><p>Characters are dealt at random. You have one ability charge, which refills 3 of your turns after use. Use your button ability before rolling; you still get your roll. A laid trap is hidden from everyone but its owner. It shows when another player rolls onto it, then disappears.</p>';
+const guide=()=>rules()+`<h2>${map=='jungle'?'Animals':M[map].name+' characters'}</h2><div class="cards">`+A.map((a,i)=>animal(i)).join('')+'</div>'+jungle()+extras();
 const you=()=>mode=='ai'?P.find(p=>!p.ai):P.find(p=>p.peer===me);
 
 // City maps: each has its own board, names, scenery, sounds and twist.
@@ -188,7 +189,42 @@ function setMap(k){if(!Object.hasOwn(M,k))k='jungle';map=k;const c=M[k];setBoard
  for(const e in T){const v=c.ev?.[e];T[e]=v?[v[0],v[1]]:JT[e];const o=e in JB?BOOST:TRAP;o[e]=v?v[2]:(e in JB?JB[e]:JR[e])}
  WILD[0]=c.wild?[c.wild[0],c.wild[1],JW[2]]:JW;
   $('rules').innerHTML=guide()}
-const ability$=i=>{const s=A[i][2];return map=='jungle'?s:s.replace(/rockslides and tornadoes/,`${T.r[1].toLowerCase()} and ${WILD[0][1].toLowerCase()}`).replace(/quicksand and collapsing bridges/,`${T.q[1].toLowerCase()} and ${T.b[1].toLowerCase()}`).replace(/crocodile river/,T.c[1].toLowerCase()).replace(/rockslide/g,T.r[1].toLowerCase()).replace(/collapsing bridge|bridge/g,T.b[1].toLowerCase())};
+// City maps use people with jobs. The ten powers match the animals, in the same order.
+const ROLES=[['Shortcut','run 3 extra spaces'],['Join the tour','move up to join a rival up to 10 ahead'],['Showstopper','jump onto a rival up to 6 ahead and knock them back 3'],['Stand firm','automatically holds firm against {r} and {n}'],['Sprint','jump 4 spaces'],['Fare ride','drive 3 to 7 spaces ahead'],['Safe crossing','automatically gets past {q} and {b}'],['Reel in','never caught by {c}. Reel in drags a rival ahead back 4'],['Roadblock','hide a {r} on your space or behind you (back 8)'],['Dig up road','hide a {b} on your space or behind you (back 6)']];
+const CAST={
+mumbai:['Dabbawala','Heritage guide','Film stunt actor','Firefighter','Cricketer','Taxi driver','Civil engineer','Fisher','Traffic police','Road worker'],
+bengaluru:['Delivery rider','Garden guide','Street musician','Firefighter','Marathon runner','Auto driver','Software engineer','Lake boater','Traffic police','Metro builder'],
+chennai:['Bicycle courier','Temple guide','Classical dancer','Firefighter','Kabaddi player','Auto driver','Civil engineer','Fisher','Traffic police','Road worker'],
+delhi:['Parcel runner','Heritage guide','Street performer','Firefighter','Wrestler','Auto driver','Metro engineer','River boater','Traffic police','Road worker'],
+newyork:['Bike messenger','City guide','Broadway performer','Firefighter','Basketball player','Cab driver','Architect','Ferry captain','Traffic officer','Road crew'],
+london:['Bike courier','Walking guide','Busker','Firefighter','Footballer','Cabbie','Bridge engineer','Boat captain','Traffic warden','Road worker'],
+tokyo:['Delivery rider','Tour guide','Taiko drummer','Firefighter','Sprinter','Taxi driver','Robot engineer','Fishing captain','Traffic officer','Road crew'],
+paris:['Courier','Museum guide','Mime artist','Firefighter','Cyclist','Taxi driver','Tower engineer','River captain','Traffic officer','Road worker'],
+dubai:['Express courier','Desert guide','Acrobat','Firefighter','Sprinter','Cab driver','Skyscraper architect','Pearl diver','Traffic officer','Construction worker']};
+const WEAR={mumbai:'#1e88a8',bengaluru:'#4c9a4c',chennai:'#d9624c',delhi:'#8e5bb5',newyork:'#3f4f8a',london:'#b5303a',tokyo:'#d65a92',paris:'#3f6fb0',dubai:'#c4862c'};
+// A small drawn person: same face shapes in every city, with a hat and tool that show the job.
+function person(i){const skin=['#8d5524','#f1c27d','#c68642','#e0ac69','#a5673f','#ffdbac','#7a4b2a','#d99a6c','#b97a4a','#efc08f'][i],wear=WEAR[map]||'#3f6fb0',
+ box=(x,y,w,h,f,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="#222" stroke-width="1.5"/>`;
+ let s=H('M-21,27Q-20,9 0,9Q20,9 21,27Z',wear,'#222',1.5);
+ if(i==9||i==6)s+=H('M-11,11L-7,27H7L11,11L0,18Z',i==9?'#ff9100':'#eceff1','#222',1.2);
+ s+=C(0,-4,14,skin)+C(-5,-5,2,'#222')+C(5,-5,2,'#222')+H('M-5,2Q0,7 5,2','none','#222',1.8);
+ const hair=H('M-14,-6Q-14,-21 0,-20Q14,-21 14,-6Q6,-15 -14,-6Z','#2b1b12','#222',1);
+ s+=[
+ box(-12,-25,24,9,wear,4)+H('M8,-17H19','none','#222',3)+box(11,10,15,15,'#c98a4a'),
+ H('M-19,-13H19L11,-17Q9,-27 0,-27Q-9,-27 -11,-17Z','#e8d28a','#222',1.5)+H('M20,25V-8','none','#222',2.5)+H('M20,-8H34L30,-3L34,2H20Z','#ff5252','#222',1.2),
+ hair+H('M-15,-15Q-6,-28 10,-23Q18,-20 13,-14Z','#d32f2f','#222',1.5)+C(2,-26,2.5,'#d32f2f')+C(18,14,5,'#ffd447')+C(24,3,4,'#40c4ff')+C(14,0,4,'#69f0ae'),
+ H('M-17,-11Q-16,-28 0,-28Q16,-28 17,-11Z','#d32f2f','#222',1.5)+box(-19,-13,38,5,'#ffca28')+box(-4,-24,8,9,'#ffca28'),
+ hair+box(-14,-15,28,5,'#fff')+H('M-7,10L0,19L7,10','none','#ffd447',3)+C(0,21,5,'#ffd447'),
+ box(-13,-23,26,8,'#333',3)+H('M-14,-15H15','none','#222',3)+`<circle cx="17" cy="19" r="8" fill="none" stroke="#222" stroke-width="3.5"/>`+H('M10,19H24M17,19V27','none','#222',2),
+ H('M-16,-12Q-15,-27 0,-27Q15,-27 16,-12Z','#ffd400','#222',1.5)+box(-19,-13,38,4,'#ffd400')+`<g fill="none" stroke="#222" stroke-width="1.6"><circle cx="-5" cy="-5" r="4.5"/><circle cx="5" cy="-5" r="4.5"/></g>`,
+ H('M-20,-12Q0,-20 20,-12Q10,-28 0,-27Q-10,-28 -20,-12Z','#1565c0','#222',1.5)+C(0,-20,2.5,'#fff')+H('M18,27L28,-4','none','#8d5a2b',3.5)+H('M28,-4q9,-7 3,-13q-10,0 -3,13Z','#cfd8dc','#222',1.2),
+ box(-13,-25,26,9,'#1a237e',3)+box(-15,-17,30,4,'#111')+C(0,-21,2.5,'#ffd447')+H('M20,26V8','none','#222',3)+C(20,2,9,'#e53935')+box(14,0,12,4,'#fff',1),
+ H('M-15,-12Q-14,-25 0,-25Q14,-25 15,-12Z','#ff9100','#222',1.5)+box(-17,-13,34,4,'#ff9100')+H('M14,26L21,6L28,26Z','#ff6d00','#222',1.5)+H('M17,18H25','none','#fff',3)
+ ][i];
+ return `<g transform="translate(-2,1)">${s}</g>`}
+const fill=t=>t.replace('{r}',T.r[1].toLowerCase()).replace('{n}',WILD[0][1].toLowerCase()).replace('{q}',T.q[1].toLowerCase()).replace('{b}',T.b[1].toLowerCase()).replace('{c}',T.c[1].toLowerCase());
+function hero(i){if(map=='jungle')return{name:A[i][1],icon:A[i][0],art:ART(i),move:i==7?'Jaw snap':A[i][2].split(':')[0],text:A[i][2]};
+ const[move,text]=ROLES[i];return{name:CAST[map][i],icon:'',art:person(i),move,text:`${move}: ${fill(text)}`}}
 const ride=()=>M[map].ride||['🛺','Auto-rickshaw'];
 const rush=()=>map=='newyork'&&Math.floor(tn/4)%3==2,strike=()=>map=='paris'&&Math.floor(tn/5)%3==2;
 const extras=()=>map=='jungle'?'':`<h2>${M[map].name} special</h2><p class="note">Route: ${M[map].zones.join(' → ')}</p><div class="cards">${row(M[map].twist[0],M[map].twist[1],M[map].twist[2],'#1e88e5')}${row(ride()[0],ride()[1],'Take a gamble and end up anywhere from 6 back to 10 ahead, or walk and stay put','#ffc93c')}</div>`;
@@ -402,13 +438,14 @@ const p=spot(i,from),q=spot(i,to),g=mk($('board'),''),mid=[(p[0]+q[0])/2,Math.mi
 let path=[T2(...p),T2(...q)];el.style.transition='none';$('board').append(el);
 if(a==0){range(8).forEach(n=>run(mk(g,H('M-70,0H0','none','#ffb74d',9)),[{...T2(p[0],p[1]-30+n*8),opacity:1},{...T2(q[0]-40,q[1]-30+n*8),opacity:0}],600,n*90));path=[T2(...p),{...T2(...p,'scale(1.5,.7)'),offset:.3},{...T2(...q,'scale(1.8,.8)'),offset:.8},T2(...q)]}
 if(a==1){ring(p,'#cfd8ff');path=[T2(...p),{...T2(...p,'rotate(-35deg) scale(1.7)'),offset:.35},...range(5).map(n=>T2(p[0]+(q[0]-p[0])*n/4,p[1]+(q[1]-p[1])*n/4-(n%2)*60)),T2(...q)]}
-if(a==2||a==4){const hop=(x,y,h)=>T2(x,y-h,'scale(1.6)');path=a==2?[T2(...p),T2(...p,'scale(1.3,.6)'),hop(...mid,230),T2(...q,'scale(1.8)'),T2(...q)]:[T2(...p),hop(p[0]+(q[0]-p[0])*.25,p[1],150),T2(...mid,'scale(1.4,.6)'),hop(p[0]+(q[0]-p[0])*.75,q[1],150),T2(...q)]}
-if(a==5){const top=[mid[0],mid[1]-320];run(mk(g,H(`M0,0V330`,'none','#2e7d32',12)+[80,170,250].map(y=>`<ellipse cx="18" cy="${y}" rx="22" ry="10" fill="#66bb6a"/>`).join('')),[p,p,mid,q].map(e=>T2(...top,`rotate(${Math.atan2(top[0]-e[0],e[1]-top[1])}rad)`)),1500);path=[T2(...p),T2(...p,'scale(1.5)'),T2(mid[0],mid[1]+10,'rotate(30deg) scale(1.5)'),T2(q[0],q[1]-20,'rotate(-25deg) scale(1.5)'),T2(...q)]}
+if(a==5&&map!='jungle'){const car=mk(g,`<text y="40" text-anchor="middle" font-size="120">${ride()[0]}</text>`);run(car,[T2(p[0],p[1]+25),T2(q[0],q[1]+25)],1500);path=[T2(...p),T2(p[0],p[1]-15,'scale(1.4)'),T2(q[0],q[1]-15,'scale(1.4)'),T2(...q)]}
+ if(a==2||a==4){const hop=(x,y,h)=>T2(x,y-h,'scale(1.6)');path=a==2?[T2(...p),T2(...p,'scale(1.3,.6)'),hop(...mid,230),T2(...q,'scale(1.8)'),T2(...q)]:[T2(...p),hop(p[0]+(q[0]-p[0])*.25,p[1],150),T2(...mid,'scale(1.4,.6)'),hop(p[0]+(q[0]-p[0])*.75,q[1],150),T2(...q)]}
+if(a==5&&map=='jungle'){const top=[mid[0],mid[1]-320];run(mk(g,H(`M0,0V330`,'none','#2e7d32',12)+[80,170,250].map(y=>`<ellipse cx="18" cy="${y}" rx="22" ry="10" fill="#66bb6a"/>`).join('')),[p,p,mid,q].map(e=>T2(...top,`rotate(${Math.atan2(top[0]-e[0],e[1]-top[1])}rad)`)),1500);path=[T2(...p),T2(...p,'scale(1.5)'),T2(mid[0],mid[1]+10,'rotate(30deg) scale(1.5)'),T2(q[0],q[1]-20,'rotate(-25deg) scale(1.5)'),T2(...q)]}
 if(a==3||a==6){ring(p,a==3?'#ffc93c':'#69f0ae');path=[T2(...p),T2(...p,'scale(1.9)'),T2(...p)]}
 if(a>7){ring(p,a==8?'#b0bec5':'#a9713c');path=a==8?[T2(...p),T2(p[0],p[1]-90,'scale(1.7)'),T2(...p,'scale(1.8,.6)'),T2(...p)]:[0,25,-25,25,-25,0].map(r=>T2(...p,`rotate(${r}deg) scale(1.5)`))}
 run(el,path,1500);
 if(v>=0){const o=$('t'+v),x=spot(v,vf),y=spot(v,vt);o.style.transition='none';
-const hit=mk(g,a==2?[-30,0,30].map(n=>H(`M${n-25},-55L${n+25},55`,'none','#d50000',12)).join(''):H('M-70,-45L60,0L-70,45L-45,0Z','#3f8f3a','#1f4d1c',6)+[-40,-10,20].map(n=>H(`M${n},-20l8,18l10,-14Z`,'#fff')).join(''));
+const hit=mk(g,map!='jungle'?(a==2?'<text y="35" text-anchor="middle" font-size="110">💥</text>':H('M-70,-60L20,0','none','#222',6)+H('M20,0q22,4 14,24q-14,12 -22,-4','none','#eceff1',10)):a==2?[-30,0,30].map(n=>H(`M${n-25},-55L${n+25},55`,'none','#d50000',12)).join(''):H('M-70,-45L60,0L-70,45L-45,0Z','#3f8f3a','#1f4d1c',6)+[-40,-10,20].map(n=>H(`M${n},-20l8,18l10,-14Z`,'#fff')).join(''));
 run(hit,[{...T2(...x,'scale(0)'),opacity:1},{...T2(...x,'scale(1.7)'),opacity:1},{...T2(...x,'scale(1.2,.4)'),opacity:1},{...T2(...y),opacity:0}],1000,900);run(o,[T2(...x),{...T2(...x,'rotate(40deg) scale(1.4)'),offset:.3},T2(...y)],900,1200);await wait(700)}
 await wait(1500);g.remove();[[el,q],...(v>=0?[[$('t'+v),spot(v,vt)]]:[])].forEach(([n,[x,y]])=>{n.getAnimations().forEach(z=>z.cancel());n.style.transform=`translate(${x}px,${y}px)`;void n.getBoundingClientRect();n.style.transition=''})}
 // background music and jungle birds
@@ -460,13 +497,13 @@ const fill=n==100?'#ffc93c':!k&&icon?'#fff3d0':!k?'#fff3d0':k=='n'?'#8e5bd9':'zm
 const hide=icon&&n<100;if(hide)s+=tile(x,y,33,'fill="#fff3d0" stroke="#fff" stroke-width="2"')+`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev" data-n="${n}">`;
 s+=tile(x,y+5,icon?40:33,'fill="#0004"')+tile(x,y,icon?40:33,`fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"`);
 s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`;if(hide)s+='</g>'}
-s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${ART(p.a)}</g>`).join('')+overlay();$('board').innerHTML=s}
+s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${hero(p.a).art}</g>`).join('')+overlay();$('board').innerHTML=s}
 function update(){P.forEach((p,i)=>{const[x,y]=p.pos?xy(p.pos):[20,985];$('t'+i).style.transform=`translate(${x+(i%4)*14-21}px,${y+([-8,18,-34][Math.floor(i/4)])}px)`});
-const p=P[cur];$('who').innerHTML=P.map((q,i)=>`<span class="chip${i==cur&&!over?' on':''}">${A[q.a][0]} ${esc(nm(i))}${q===you()?' (you)':''}</span>`).join('');
+const p=P[cur];$('who').innerHTML=P.map((q,i)=>`<span class="chip${i==cur&&!over?' on':''}">${hero(q.a).icon} ${esc(nm(i))}${q===you()?' (you)':''}</span>`).join('');
 P.forEach((q,i)=>{$('t'+i).classList.toggle('cur',i==cur&&!over);$('t'+i).style.display=q.gone?'none':''});
 $('roll').disabled=busy||over||!mine(p);
 $('abil').style.visibility=mine(p)&&!over&&![3,6].includes(p.a)?'visible':'hidden';
-$('abil').disabled=busy||p.cd>0||!target(p);$('abil').textContent=`${p.a==7?'Jaw snap':A[p.a][2].split(':')[0]}`;if(picking!==null&&picking!==tn){picking=null;$('dlg').close()}$('again').hidden=!(over&&mode!='join'&&P.filter(q=>!q.gone).length>1);paint();sky();offer();tell();push()}
+$('abil').disabled=busy||p.cd>0||!target(p);$('abil').textContent=hero(p.a).move;if(picking!==null&&picking!==tn){picking=null;$('dlg').close()}$('again').hidden=!(over&&mode!='join'&&P.filter(q=>!q.gone).length>1);paint();sky();offer();tell();push()}
 const spots=p=>Array.from({length:Math.min(p.pos,99)},(_,i)=>i+1).filter(n=>n>1&&!E[n]&&!TOR.includes(n)&&!special(n)&&!traps.some(x=>x[0]==n));
 function target(p){const o=P.filter(q=>q!==p&&!q.rank&&(!fogged()||near(q.pos,p.pos))).sort((x,y)=>y.pos-x.pos);
 if(p.a==0)return p.pos+3<=100;if(p.a==4)return p.pos+4<=100;if(p.a==5)return p.pos+7<=100;
@@ -493,7 +530,7 @@ if(p.a==2){p.pos=t.pos;t.pos=Math.max(1,t.pos-3)}
 if(p.a==7)t.pos=Math.max(1,t.pos-4);
 if(p.a>7)traps.push([t.n,p.a==8?'r':'b',cur,Math.max(1,t.n-(p.a==8?8:6))]);
 const v=p.a==2||p.a==7?P.indexOf(t):-1,args=[cur,p.a,from,p.pos,v,was,v<0?0:t.pos];fx=[fx[0]+1,'cast',args];push();await cast(...args);
-const name=p.a==7?'Jaw snap':A[p.a][2].split(':')[0];
+const name=hero(p.a).move;
 announce(`${nm(cur)} used ${name}\n`+(p.a>7?'Laid a hidden trap':p.a==7?`${nm(P.indexOf(t))} dragged back from ${was} to ${t.pos}`:`Moved from ${from} to ${p.pos}`+(p.a==2?`, ${nm(P.indexOf(t))} knocked back to ${t.pos}`:'')));
 update();await wait(2700);arrive(p)}
 let left=30,seenTurn=-1;
@@ -511,7 +548,7 @@ let to,k;const shut=E[p.pos]&&strike()&&'zmet'.includes(E[p.pos][1]);if(shut){sa
 const hit=k?-1:traps.findIndex(x=>x[0]==p.pos&&x[2]!=cur);if(hit>=0){const x=traps[hit];x[4]=1;[,k,,to]=x;update()}
 if(k){const back=to<p.pos,name=k=='n'?WILD[0][1]:T[k][1];
 const river=p.a==7&&k=='c',guard=!p.cd&&((p.a==3&&'rn'.includes(k))||(p.a==6&&'qb'.includes(k)));
-if(back&&(river||guard)){if(guard)p.cd=4;await cast(cur,p.a,p.pos,p.pos,-1);announce(`${nm(cur)} used ${A[p.a][2].split(':')[0]}\nBlocked the ${name}`);await wait(1800)}
+if(back&&(river||guard)){if(guard)p.cd=4;await cast(cur,p.a,p.pos,p.pos,-1);announce(`${nm(cur)} used ${hero(p.a).move}\nBlocked the ${name}`);await wait(1800)}
 else{say(`${T[k]?T[k][0]:WILD[0][0]} ${name}!\n${nm(cur)} ${back?'goes back':'moves forward'} to ${to}`,k);await wait(500);fx=[fx[0]+1,'go',[cur,p.pos,to,k]];push();await travel(cur,p.pos,to,k);p.pos=to}
 update();await wait(900)}
 else if(map!='jungle'&&AUTO.includes(p.pos))await rickshaw(p);
@@ -601,7 +638,7 @@ const send=(k,n)=>R.presence({act:[k,tn,Date.now(),n||0]});
 $('roll').onclick=()=>mode=='join'?send('roll'):turn();
 $('abil').onclick=()=>{const p=P[cur];if(p.a>7&&target(p))return pickSpot();mode=='join'?send('abil'):useAbility()};
 $('exit').onclick=()=>{if(over||!P.length)return location.reload();show(`<h2>Leave the game?</h2><p>${mode=='ai'?'This match will end.':'You will be removed from the board. If only one player is left, they win.'}</p><button onclick="location.reload()">Leave game</button>`)};
-$('info').onclick=()=>{const p=you();show('<h2>Your animal</h2>'+(p?animal(p.a)+`<p>${p.cd?'Ability refills in '+p.cd+' turn(s)':'Ability ready'}</p>`:'')+rules()+jungle()+extras())};
+$('info').onclick=()=>{const p=you();show(`<h2>Your ${map=='jungle'?'animal':'character'}</h2>`+(p?animal(p.a)+`<p>${p.cd?'Ability refills in '+p.cd+' turn(s)':'Ability ready'}</p>`:'')+rules()+jungle()+extras())};
 $('close').onclick=()=>$('dlg').close();
 $('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
 </script></body></html>
