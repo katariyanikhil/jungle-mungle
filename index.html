@@ -71,7 +71,7 @@ dialog{width:min(900px,94vw);max-width:none}
 #maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:760px;margin:8px auto}
 #maps button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;text-shadow:0 1px 3px #000a;border:4px solid transparent}
 #maps button span{font-size:1.8rem}#maps small{font:600 .72rem Nunito,sans-serif}#maps button[aria-pressed=true]{border-color:#ffc93c}
-#board.fog .ev{visibility:hidden}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
+.ev.hid{visibility:hidden}.mist{opacity:0;transition:opacity .8s}#board.fog .mist{opacity:1}.tk.hid{visibility:hidden}
 </style></head><body>
 <div id="start" class="page"><h1>Jungle Mungle</h1>
 <div id="menu"><p class="mapline"><label>Map <select id="mapsel"></select></label></p><p id="maptag" class="note"></p><div class="modes"><button data-m="online">Play online</button><button data-m="friends">Play with friends</button><button data-m="join">Join a party</button></div><p id="counts" class="note" aria-live="polite"></p></div>
@@ -154,12 +154,12 @@ chennai:{name:'Chennai',icon:'🌊',tag:'Tide: the shore rows flood',bg:['#1c7ca
  deco:[['🌴','🐚','⛵','🦀'],['🛕','🪔','🌺','🔔'],['👜','🌼','🏬','🥥'],['🌴','🐠','🌊','🚲'],['🗼','☁️','🕊️','⛵']],
  ev:{z:['🚆','MRTS train','Ride forward'],m:['🛵','Scooter shortcut','Zip forward'],e:['🪁','Giant kite','Fly forward'],t:['🛶','Fishing boat','Sail forward'],c:['🌊','Big wave','Get washed backward'],q:['🏖️','Hot sand','Hop backward'],r:['🥥','Falling coconuts','Get knocked back'],b:['🚧','Broken pier','Fall back']},
  wild:['🌀','Cyclone'],twist:['🌊','High tide','Every 8 turns the tide pushes anyone on a blue shore row back 4 spaces.']},
-delhi:{name:'Delhi',icon:'🌫️',tag:'Fog: traps and rivals vanish',bg:['#7a5c8e','#d98c6a'],
+delhi:{name:'Delhi',icon:'🌫️',tag:'Fog: you only see 2 spaces around you',bg:['#7a5c8e','#d98c6a'],
  zones:['Chandni Chowk','Red Fort','Lodhi Gardens','Connaught Place','India Gate'],
  shade:[['#f0b56a','#b06a30'],['#e07862','#96362c'],['#9ccf7a','#4c8440'],['#e8dcc0','#a8987a'],['#b79ad6','#63488c']],
  deco:[['🏮','🧵','🌶️','🚲'],['🏰','🕌','🕊️','🚩'],['🌳','🌷','🦚','🌿'],['🏛️','🛍️','☕','🏬'],['🌅','🕊️','🌳','✨']],
  ev:{z:['🚇','Delhi Metro','Ride forward'],m:['🚲','Cycle rickshaw','Pedal forward'],e:['🪁','Rooftop kite','Fly forward'],t:['🐘','Elephant ride','Stride forward'],c:['⛲','Flooded gali','Get washed backward'],q:['🕳️','Open manhole','Drop back'],r:['🐄','Cow on the road','Get sent back'],b:['🚧','Road work','Fall back']},
- wild:['🌪','Dust storm'],twist:['🌫️','Fog','For 6 turns out of every 12, fog hides the boost and trap spaces and the other players.']}};
+ wild:['🌪','Dust storm'],twist:['🌫️','Fog','For 6 turns out of every 12, you only see 2 spaces ahead and behind you. Boosts, traps and rivals further away are hidden but still there, and your ability only reaches what you can see.']}};
 const AUTO=[11,39,70],SIGNAL=[12,34,56,76,91];
 let map='jungle';
 const JT=JSON.parse(JSON.stringify(T)),JB={...BOOST},JR={...TRAP},JW=[...WILD[0]];
@@ -171,10 +171,13 @@ function setMap(k){if(!Object.hasOwn(M,k))k='jungle';map=k;const c=M[k];setBoard
 const ability$=i=>{const s=A[i][2];return map=='jungle'?s:s.replace(/rockslides and tornadoes/,`${T.r[1].toLowerCase()} and ${WILD[0][1].toLowerCase()}`).replace(/quicksand and collapsing bridges/,`${T.q[1].toLowerCase()} and ${T.b[1].toLowerCase()}`).replace(/crocodile river/,T.c[1].toLowerCase()).replace(/rockslide/g,T.r[1].toLowerCase()).replace(/collapsing bridge|bridge/g,T.b[1].toLowerCase())};
 const extras=()=>map=='jungle'?'':`<h2>${M[map].name} special</h2><p class="note">Route: ${M[map].zones.join(' → ')}</p><div class="cards">${row(M[map].twist[0],M[map].twist[1],M[map].twist[2],'#1e88e5')}${row('🛺','Auto-rickshaw','Take a gamble and end up anywhere from 6 back to 10 ahead, or walk and stay put','#ffc93c')}</div>`;
 const fogged=()=>map=='delhi'&&Math.floor(tn/6)%2==1;
+// In fog a player sees only 2 spaces ahead and behind.
+const near=(a,b)=>Math.abs(a-b)<=2;
 const red=()=>Math.floor(tn/3)%2==1;
 function sky(){const el=$('sky');if(map=='jungle'||over){el.textContent='';el.hidden=true}else{el.hidden=false;const left=8-tn%8;
  el.textContent=map=='bengaluru'?(red()?'🔴 Red light':'🟢 Green light'):map=='delhi'?(fogged()?`🌫️ Fog for ${6-tn%6} more`:`☀️ Fog in ${6-tn%6}`):`${M[map].twist[0]} ${M[map].twist[1]} in ${left}`}
- $('board').classList.toggle('fog',fogged());const mineAt=you();P.forEach((p,i)=>$('t'+i).classList.toggle('hid',fogged()&&!!mineAt&&p!==mineAt))}
+ const fog=fogged(),v=you();$('board').classList.toggle('fog',fog);P.forEach((p,i)=>$('t'+i).classList.toggle('hid',fog&&!!v&&p!==v&&!near(p.pos,v.pos)));
+ document.querySelectorAll('#board .ev').forEach(e=>e.classList.toggle('hid',fog&&!!v&&!near(+e.dataset.n,v.pos)))}
 // Monsoon and high tide hit every 8th turn.
 async function weather(){if(over||!tn||tn%8||(map!='mumbai'&&map!='chennai'))return;const g=gm;
  const hit=P.filter(p=>!p.rank&&p.pos>1&&(map=='mumbai'||Math.floor((p.pos-1)/10)%3==1));
@@ -383,9 +386,9 @@ for(const[c,w,dash]of ROAD[map])s+=`<path d="${path}" fill="none" stroke="${c}" 
 if(map=='chennai')for(const row of[1,4,7])s+=`<path d="M${range(10).map(i=>xy(row*10+1+i)).join('L')}" fill="none" stroke="#1288d8" stroke-width="84" stroke-linecap="round" opacity=".6"/>`;
 for(let n=1;n<=100;n++){const[x,y]=xy(n),k=E[n]?.[1]||(TOR.includes(n)?'n':''),icon=n==100?'🏆':k=='n'?WILD[0][0]:k?T[k][0]:special(n)?(AUTO.includes(n)?'🛺':'🚦'):'';
 const fill=n==100?'#ffc93c':!k&&icon?'#fff3d0':!k?'#fff3d0':k=='n'?'#8e5bd9':'zmet'.includes(k)?'#2fbf4a':'#e53935';
-if(k)s+=tile(x,y,33,'fill="#fff3d0" stroke="#fff" stroke-width="2"')+`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev">`;
+const hide=icon&&n<100;if(hide)s+=tile(x,y,33,'fill="#fff3d0" stroke="#fff" stroke-width="2"')+`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text><g class="ev" data-n="${n}">`;
 s+=tile(x,y+5,icon?40:33,'fill="#0004"')+tile(x,y,icon?40:33,`fill="${fill}" stroke="#fff" stroke-width="${icon?5:2}"`);
-s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`;if(k)s+='</g>'}
+s+=icon?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="46">${icon}</text><circle cx="${x-29}" cy="${y-29}" r="15" fill="#3b1f0b"/><text x="${x-29}" y="${y-23}" text-anchor="middle" font-size="18" font-family="Lilita One" fill="#fff">${n}</text>`:`<text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Lilita One" fill="#3b1f0b">${n}</text>`;if(hide)s+='</g>'}
 s+='<g id="traps"></g>';s+=P.map((p,i)=>`<g class="tk" id="t${i}"><circle r="30" fill="${PC[i]}" stroke="#222" stroke-width="3"/>${ART(p.a)}</g>`).join('')+overlay();$('board').innerHTML=s}
 function update(){P.forEach((p,i)=>{const[x,y]=p.pos?xy(p.pos):[20,985];$('t'+i).style.transform=`translate(${x+(i%4)*14-21}px,${y+([-8,18,-34][Math.floor(i/4)])}px)`});
 const p=P[cur];$('who').innerHTML=P.map((q,i)=>`<span class="chip${i==cur&&!over?' on':''}">${A[q.a][0]} ${esc(nm(i))}${q===you()?' (you)':''}</span>`).join('');
@@ -394,12 +397,12 @@ $('roll').disabled=busy||over||!mine(p);
 $('abil').style.visibility=mine(p)&&!over&&![3,6].includes(p.a)?'visible':'hidden';
 $('abil').disabled=busy||p.cd>0||!target(p);$('abil').textContent=`${p.a==7?'Jaw snap':A[p.a][2].split(':')[0]}`;if(picking!==null&&picking!==tn){picking=null;$('dlg').close()}$('again').hidden=!(over&&mode!='join'&&P.filter(q=>!q.gone).length>1);paint();sky();offer();tell();push()}
 const spots=p=>Array.from({length:Math.min(p.pos,99)},(_,i)=>i+1).filter(n=>n>1&&!E[n]&&!TOR.includes(n)&&!special(n)&&!traps.some(x=>x[0]==n));
-function target(p){const o=P.filter(q=>q!==p&&!q.rank).sort((x,y)=>y.pos-x.pos);
+function target(p){const o=P.filter(q=>q!==p&&!q.rank&&(!fogged()||near(q.pos,p.pos))).sort((x,y)=>y.pos-x.pos);
 if(p.a==0)return p.pos+3<=100;if(p.a==4)return p.pos+4<=100;if(p.a==5)return p.pos+7<=100;
 if(p.a==1)return o.find(q=>q.pos>p.pos&&q.pos-p.pos<=10);
 if(p.a==2)return o.find(q=>q.pos>p.pos&&q.pos-p.pos<=6);
 if(p.a==7)return o.find(q=>q.pos>p.pos);
-if(p.a>7){const l=spots(p);return l.length?{l}:false}
+if(p.a>7){const l=spots(p).filter(n=>!fogged()||near(n,p.pos));return l.length?{l}:false}
 return false}
 let hide;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>t.classList.remove('on'),2500)}
